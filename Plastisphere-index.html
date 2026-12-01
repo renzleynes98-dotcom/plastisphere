@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="description" content="Plastisphere is a research platform for exploring Philippine microplastic pollution, published studies, and bacterial colonization evidence.">
+<title>Plastisphere — Philippine Microplastic Research Database</title>
+<style>
+:root{--bg:#f4f7f6;--panel:#fff;--ink:#18312f;--muted:#6b7d79;--line:#dce7e3;--green:#167a66;--mint:#e5f4ef;--blue:#eaf2fa;--orange:#fff2df;--red:#fdebea;--shadow:0 8px 28px #173b3010}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#123d36;color:white;padding:22px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:800;letter-spacing:.2px}.brand small{display:block;font-size:12px;font-weight:500;color:#c6e2da}
+.wrap{max-width:1180px;margin:22px auto;padding:0 18px}.notice{background:#fff8e8;border:1px solid #f0dfb9;padding:12px 15px;border-radius:12px;color:#6e5523;margin-bottom:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}nav button,.btn{border:0;border-radius:10px;padding:10px 14px;background:#e7efec;color:#21443e;font-weight:700;cursor:pointer}nav button.active,.btn.primary{background:var(--green);color:white}button:hover{filter:brightness(.97)}button:disabled{opacity:.5;cursor:not-allowed}
+.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.two{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px;box-shadow:var(--shadow);margin-bottom:14px}
+.stat{font-size:28px;font-weight:800;margin-top:4px}.muted{color:var(--muted);font-size:13px}.card h2,.card h3{margin:0 0 12px}.card h2{font-size:19px}.card h3{font-size:16px}
+label{display:block;font-weight:700;font-size:13px;margin:10px 0 5px}input,select,textarea{width:100%;padding:10px 11px;border:1px solid #cbd9d4;border-radius:9px;background:#fff;color:var(--ink);font:inherit}textarea{min-height:78px;resize:vertical}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.full{grid-column:1/-1}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.btn.secondary{background:#edf2f0}.btn.danger{background:#fdebea;color:#8d2925}.btn.small{padding:6px 9px;font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#526b65;background:#f7faf9}
+.tablewrap{overflow-x:auto}.pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:11px;font-weight:800;background:var(--mint);color:#17624f}.pill.warn{background:var(--orange);color:#80571b}.pill.bad{background:var(--red);color:#9a3732}
+.bar{height:9px;background:#e9efed;border-radius:9px;overflow:hidden;margin-top:7px}.bar span{display:block;height:100%;background:#26947b}
+.result{background:#edf7f3;border-radius:12px;padding:14px;margin-top:12px}.big{font-size:25px;font-weight:800;color:#176d5b}
+.empty{padding:20px;text-align:center;color:var(--muted)}.checkrow{display:flex;align-items:center;gap:8px;margin:7px 0}.checkrow input{width:auto}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:25px}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}}
+@media(max-width:520px){.grid,.formgrid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:18px}.wrap{margin:14px auto}}
+
+.chartgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartbox{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fbfdfc;min-height:190px}
+.chartbox svg{width:100%;height:auto;display:block}
+.walkoverlay{position:fixed;inset:0;background:#102c28b8;z-index:30;display:none;align-items:center;justify-content:center;padding:18px}
+.walkcard{max-width:560px;width:100%;background:white;border-radius:18px;padding:22px}
+.print-report{display:none}
+@media(max-width:700px){.chartgrid{grid-template-columns:1fr}}
+@media print{header,nav,.notice,footer,.actions,.btn{display:none!important}.wrap{max-width:none;margin:0;padding:0}.page{display:none!important}#printReport{display:block!important}.print-report{display:block!important}.card{box-shadow:none;border:0}.print-report table{font-size:9pt}.print-report th,.print-report td{border:1px solid #bbb}}
+
+#researchMap{height:520px;min-height:360px;width:100%;border:1px solid var(--line);border-radius:13px;z-index:1;background:#eaf0ed;overflow:hidden;isolation:isolate}#researchMap.leaflet-container{font:13px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;touch-action:pan-x pan-y}#researchMap .leaflet-control-attribution{font-size:10px;line-height:1.35}#researchMap .leaflet-tile{max-width:none!important}
+.map-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:10px 0}
+.map-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;background:#167a66}
+.map-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+.map-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.map-item{border:1px solid var(--line);border-radius:10px;padding:11px;background:#fbfdfc}
+@media(max-width:650px){#researchMap{height:58vh;min-height:390px;max-height:560px}.map-controls,.map-list{grid-template-columns:1fr}}
+.map-fallback{height:100%;width:100%;position:relative;overflow:hidden;background:linear-gradient(135deg,#e7f0ec,#d9e8e1);border-radius:12px;display:flex;align-items:center;justify-content:center}
+.map-fallback svg{width:100%;height:100%;display:block}.fallback-zoom{position:absolute;right:10px;top:10px;display:flex;gap:6px;z-index:3}.fallback-zoom button{border:1px solid #b5c8c2;background:#fff;border-radius:8px;padding:7px 10px;font-weight:800}.fallback-popup{position:absolute;left:10px;bottom:10px;background:#fff;border:1px solid #b5c8c2;border-radius:10px;padding:10px;max-width:65%;box-shadow:0 3px 10px #0002;z-index:3;font-size:13px}.map-error{color:#8d2925;background:#fdebea;padding:8px;border-radius:8px;margin:6px 0}
+
+.heatcell{padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#f1f7f4}.heatcell .bar{margin-top:5px}.scatter-svg{width:100%;height:auto;min-height:240px}.sc-point{fill:#167a66;stroke:#fff;stroke-width:2}
+.evidence-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}.evidence-card{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fbfdfc;min-width:0}.evidence-card img{width:100%;height:150px;object-fit:contain;background:#eef3f1;border-radius:8px}.evidence-card p{font-size:12px;overflow-wrap:anywhere}.timeline-item{border-left:3px solid #26947b;padding:2px 0 12px 12px;margin:0 0 8px 5px}.sample-row{padding:10px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#fbfdfc}.sample-tag{font:700 12px ui-monospace,monospace;background:#e5f4ef;padding:3px 7px;border-radius:6px}@media(max-width:650px){.evidence-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* V31 dashboard repair */
+.dash-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap;margin:4px 0 18px}.dash-heading h1{margin:0;font-size:27px;letter-spacing:-.4px}.dash-heading p{margin:4px 0 0}.dash-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dash-stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:14px}.dash-stat-card{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px 18px;box-shadow:var(--shadow);min-width:0}.dash-stat-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}.dash-stat-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#e7f4ef;font-size:17px}.dash-stat-label{font-size:13px;color:#627771;font-weight:700}.dash-stat-card .stat{font-size:32px;line-height:1.1;margin:2px 0 6px}.dash-stat-foot{font-size:11px;color:var(--muted)}.dash-main-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.dash-main-grid .card{margin-bottom:14px}.card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.card-heading h2{margin-bottom:3px}.card-heading p{margin:0}.dash-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0}.dash-summary-item{background:#f4f9f7;border:1px solid #e1eeea;border-radius:11px;padding:11px}.dash-summary-item strong{display:block;font-size:21px;color:#176d5b}.dash-summary-item span{font-size:11px;color:#657b75}.dash-progress-wrap{margin-top:15px}.dash-progress-row{display:flex;justify-content:space-between;font-size:12px;color:#506a63;margin:10px 0 5px}.dash-progress{height:8px;background:#e7efec;border-radius:8px;overflow:hidden}.dash-progress span{display:block;height:100%;width:0;background:#219477;border-radius:8px;transition:width .25s}.dash-progress-blue span{background:#4d87bd}.dash-action-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.dash-action-list .btn{font-size:12px;padding:9px 10px;white-space:normal}.dash-quality-card #qualityReview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dash-quality-card #qualityReview .map-item{margin:0;min-width:0;overflow-wrap:anywhere}.dash-note{display:flex;gap:12px;align-items:flex-start;background:#f0f7f4}.dash-note span{font-size:13px;color:#526b65}
+@media(max-width:850px){.dash-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-main-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.dash-heading h1{font-size:23px}.dash-stat-grid{gap:9px}.dash-stat-card{padding:13px}.dash-stat-card .stat{font-size:27px}.dash-summary{grid-template-columns:1fr}.dash-action-list{grid-template-columns:1fr}.dash-quality-card #qualityReview{grid-template-columns:1fr}.dash-actions{width:100%}.dash-actions button{flex:1}}
+
+</style>
+</head>
+<body>
+<header><div class="brand">Plastisphere <small>Philippine Microplastic Research Database</small></div><div class="muted" style="color:#c6e2da">Microplastic abundance & bacterial colonization</div></header>
+<main class="wrap">
+<div class="notice"><b>V28 verified-source expansion: Added Pasig–Marikina fish microplastic study (2023) and strengthened author/numeric abstract details for Agusan Marsh and Baybay coastal records. New numerical data remain flagged for full-text verification where only abstracts were checked. Values remain flagged pending data verification. Previous integrity safeguards retained.</b> This V36 map repair preserves the intact V28-based research workspace after V29 corruption; the research records and data logic are restored without the V29 cleanup patch. CSV imports now check both normalized DOI/source and normalized publication title for duplicates; invalid coordinates are counted as skipped rows; placeholder author entries are flagged by the audit. <b>Research-use reminder:</b> This website organizes information entered by the user. It does not automatically verify papers or generate scientific findings. Use published-study data only, and keep particles/L, cells/mm², and particle-level colonization proportion separate.</div>
+<nav id="nav">
+<button class="active" data-page="dashboard">Dashboard</button><button data-page="evidence">Samples & Evidence</button><button data-page="map">Research Map</button><button data-page="library">Study Library</button><button data-page="entry">Data Entry</button><button data-page="analytics">Analytics</button><button data-page="science">Scientific Analysis</button><button data-page="compare">Comparison</button><button data-page="calculator">Calculator</button><button data-page="method">Methodology</button><button data-page="presentation">Presentation</button>
+</nav>
+
+
+<section id="map" class="page">
+ <div class="card">
+  <h2>Interactive Research Map</h2>
+  <p class="muted">Live raster basemap: OpenStreetMap tiles when served from a normal HTTP/HTTPS website, with an Esri World Street Map compatibility fallback. Map data © OpenStreetMap contributors; Esri attribution appears when that layer is active. Tile access depends on the provider and the browser/network.</p>
+  <p class="muted">Explore published-study locations. Green pins are approximate literature references; blue pins are records the user marked as exact from the source; amber pins are user-entered approximate coordinates. A pin is not proof that a study sampled that exact point.</p>
+  <div class="map-controls">
+   <div><label>Research region</label><select id="mapRegion" onchange="renderResearchMap()"><option value="">All regions</option><option value="Luzon">Luzon</option><option value="Visayas">Visayas</option><option value="Mindanao">Mindanao</option></select></div>
+   <div><label>Research topic</label><select id="mapTopic" onchange="renderResearchMap()"><option value="">All topics</option><option value="abundance">Microplastic abundance</option><option value="colonization">Bacterial colonization</option><option value="both">Both / multiple measures</option></select></div>
+   <div><label>Marker type</label><select id="mapMarkerType" onchange="renderResearchMap()"><option value="all">All markers</option><option value="reference">Approximate references</option><option value="records">My geotagged records</option></select></div><div><label>Map controls</label><button class="btn secondary" type="button" onclick="resetMapView()">Reset to Philippines</button></div>
+  </div>
+  <div id="researchMap" role="application" aria-label="Interactive map of published microplastic research locations"></div>
+  <div class="map-legend"><span><i class="map-dot"></i>Approximate study area</span><span><i class="map-dot" style="background:#2867b2"></i>Saved record · user-marked exact</span><span><i class="map-dot" style="background:#c17b24"></i>Saved record · approximate</span></div>
+  <p id="mapStatus" class="muted" aria-live="polite">The live map initializes when this tab is opened.</p>
+ </div>
+ <div class="card"><h3>Locations in the research map</h3><p class="muted">Built-in reference markers are approximate. They must not be presented as exact collection sites.</p><div id="mapLocationList" class="map-list"></div></div>
+</section>
+
+<section id="dashboard" class="page active">
+<div class="dash-heading"><div><h1>Research Dashboard</h1><p class="muted">Overview of your microplastic research records, verification status, and data quality.</p></div><div class="dash-actions"><button class="btn primary" onclick="showPage('entry')">＋ Add study</button><button class="btn secondary" onclick="exportCSV()">Export backup</button></div></div>
+<div class="dash-stat-grid">
+<div class="dash-stat-card"><div class="dash-stat-top"><span class="dash-stat-icon">📚</span><span class="dash-stat-label">Total records</span></div><div class="stat" id="sStudies">0</div><div class="dash-stat-foot">Saved in this browser</div></div>
+<div class="dash-stat-card"><div class="dash-stat-top"><span class="dash-stat-icon">🧪</span><span class="dash-stat-label">Count-ready</span></div><div class="stat" id="sEligible">0</div><div class="dash-stat-foot">Valid total + colonized counts</div></div>
+<div class="dash-stat-card"><div class="dash-stat-top"><span class="dash-stat-icon">🔎</span><span class="dash-stat-label">Source checking</span></div><div class="stat" id="sUnverified">0</div><div class="dash-stat-foot">Records not marked source verified</div></div>
+<div class="dash-stat-card"><div class="dash-stat-top"><span class="dash-stat-icon">⚠️</span><span class="dash-stat-label">Review flags</span></div><div class="stat" id="sIssues">0</div><div class="dash-stat-foot">Automated audit prompts</div></div>
+</div>
+<div class="dash-main-grid">
+<div class="card dash-overview"><div class="card-heading"><div><h2>Research collection status</h2><p class="muted">Verification progress and records with numerical checks.</p></div></div><div id="dashSummary" class="dash-summary"></div><div class="dash-progress-wrap"><div class="dash-progress-row"><span>Publication/source verified</span><b id="dashSourcePercent">0%</b></div><div class="dash-progress"><span id="dashSourceBar"></span></div><div class="dash-progress-row"><span>Numerical data verified</span><b id="dashDataPercent">0%</b></div><div class="dash-progress dash-progress-blue"><span id="dashDataBar"></span></div></div></div>
+<div class="card dash-quick"><h2>Quick actions</h2><p class="muted">Shortcuts to common tasks.</p><div class="dash-action-list"><button class="btn primary" onclick="showPage('entry')">＋ Add a study record</button><button class="btn secondary" onclick="showPage('library')">Open study library</button><button class="btn secondary" onclick="showPage('analytics')">View analytics</button><button class="btn secondary" onclick="showPage('calculator')">Colonization calculator</button><button class="btn secondary" onclick="showPage('presentation')">Presentation mode</button><button class="btn secondary" onclick="generateReport()">Generate report</button><button class="btn secondary" onclick="startWalkthrough()">Guided walkthrough</button></div></div>
+</div>
+<div class="card dash-quality-card"><div class="card-heading"><div><h2>Research quality review</h2><p class="muted">Automated flags are prompts to review—not proof of errors. Records with issues appear below.</p></div><button class="btn secondary" onclick="showPage('library')">Review library</button></div><div id="qualityReview"></div></div>
+<div class="card dash-note"><b>Data integrity reminder</b><span>Keep the source publication verified separately from its numerical data. Preserve original units and do not combine incompatible measurements. Your records are stored locally in this browser; export a CSV backup regularly.</span></div>
+</section>
+
+<section id="library" class="page">
+<div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><h2>Study Library</h2><button class="btn primary" onclick="showPage('entry')">+ Add study</button></div>
+<div class="formgrid"><div><label>Search studies</label><input id="search" placeholder="Search title, author, location, plastic type..." oninput="renderLibrary()"></div><div><label>Verification filter</label><select id="verifyFilter" onchange="renderLibrary()"><option value="">All records</option><option value="verified">Verified</option><option value="unchecked">Not checked</option></select></div></div>
+<div class="tablewrap"><table><thead><tr><th>Study / author</th><th>Location</th><th>Plastic type</th><th>Data recorded</th><th>Source status</th><th>Actions</th></tr></thead><tbody id="studyRows"></tbody></table></div><div id="emptyLibrary" class="empty" style="display:none">No studies yet. Add a published study to begin.</div><div id="detailPanel" class="card" style="display:none;background:#f5faf8"></div>
+<div class="actions"><button class="btn secondary" onclick="document.getElementById('csvFile').click()">Import CSV</button><button class="btn secondary" onclick="exportCSV()">Export CSV</button><input id="csvFile" type="file" accept=".csv,text/csv" style="display:none" onchange="importCSV(event)"></div></div>
+</section>
+
+<section id="entry" class="page">
+<div class="card"><h2 id="formTitle">Add a study record</h2><p class="muted">Enter values exactly as reported by the paper. Leave fields blank when the study does not report them.</p>
+<form id="studyForm" onsubmit="saveStudy(event)">
+<input type="hidden" id="editId">
+<div class="formgrid">
+<div><label>Study title *</label><input id="title" required></div><div><label>Author(s) and year *</label><input id="author" required placeholder="e.g., Zettler et al. (2013)"></div>
+<div><label>Study location</label><input id="location" placeholder="e.g., coastal seawater"></div><div><label>Plastic type</label><input id="plastic" placeholder="e.g., PE, PLA, PP, mixed"></div>
+<div><label>Microplastic abundance</label><input id="abundance" type="number" min="0" step="any" placeholder="Numeric value"></div><div><label>Abundance unit</label><input id="abundanceUnit" placeholder="e.g., particles/L"></div>
+<div><label>Latitude (optional)</label><input id="latitude" type="number" step="any" min="-90" max="90" placeholder="e.g., 14.60"></div>
+<div><label>Longitude (optional)</label><input id="longitude" type="number" step="any" min="-180" max="180" placeholder="e.g., 120.98"></div>
+<div class="full"><label>Location precision</label><select id="locationPrecision"><option value="approximate">Approximate area / city center</option><option value="exact">Exact sampling coordinates confirmed by source</option></select><p class="muted">Choose “Exact” only when the original publication explicitly provides those coordinates.</p></div>
+<div><label>Bacterial density</label><input id="density" type="number" min="0" step="any" placeholder="Numeric value"></div><div><label>Density unit</label><input id="densityUnit" placeholder="e.g., cells/mm²"></div>
+<div><label>Total particles examined (Nₜ)</label><input id="total" type="number" min="1" step="1"></div><div><label>Particles with colonization (N꜀)</label><input id="colonized" type="number" min="0" step="1"></div>
+<div><label>Particles without colonization</label><input id="notColonized" type="number" min="0" step="1"></div><div><label>Source URL / DOI</label><input id="source" placeholder="https://doi.org/..."></div>
+<div class="full"><label>Notes / reported findings</label><textarea id="notes" placeholder="Briefly record what the paper actually reports."></textarea></div>
+<div class="full"><div class="checkrow"><input id="verified" type="checkbox"><label for="verified" style="margin:0">Publication/source record checked (the publication exists and the source matches the title; author details may still need completion).</label></div><div class="checkrow"><input id="dataVerified" type="checkbox"><label for="dataVerified" style="margin:0">Numerical data checked against the original paper (values, units, sample matrix, and reported uncertainty).</label></div><p class="muted">These are separate checks. A verified publication does not mean its numerical findings have also been verified.</p></div>
+</div>
+<div class="actions"><button class="btn primary" type="submit">Save study</button><button class="btn secondary" type="button" onclick="resetForm()">Clear form</button></div>
+</form></div>
+</section>
+
+<section id="evidence" class="page">
+<div class="card"><h2>Sample Tracking & Evidence Center</h2><p class="muted">Connect field/sample identifiers and dated research notes to a study record. Images are stored locally in this browser using IndexedDB; they are not uploaded to a server. Keep original files backed up separately.</p>
+<div class="formgrid">
+<div><label>Linked study record *</label><select id="evStudy"></select></div>
+<div><label>Sample ID *</label><input id="sampleId" placeholder="e.g., BAU-SEA-001"></div>
+<div><label>Sample / material type</label><select id="sampleType"><option value="Water sample">Water sample</option><option value="Sediment sample">Sediment sample</option><option value="Collected plastic fragment">Collected plastic fragment</option><option value="Laboratory specimen">Laboratory specimen</option><option value="Microscopy image / field">Microscopy image / field</option><option value="Other">Other</option></select></div>
+<div><label>Collection / event date</label><input id="eventDate" type="date"></div>
+<div class="full"><label>Timeline note *</label><textarea id="eventNote" placeholder="Record the sampling event, preparation step, observation, or evidence context."></textarea></div>
+<div class="full"><label>Attach image evidence (optional)</label><input id="evidenceImage" type="file" accept="image/*"><p class="muted">Image files up to 5 MB each. Add a short note explaining what the image shows; do not treat an image alone as verified scientific data.</p></div>
+</div><div class="actions"><button class="btn primary" onclick="saveEvidence()">Save sample / timeline entry</button><button class="btn secondary" onclick="resetEvidenceForm()">Clear</button><button class="btn secondary" onclick="exportEvidenceBackup()">Export evidence backup</button><input id="evidenceImport" type="file" accept="application/json,.json" style="display:none" onchange="importEvidenceBackup(event)"><button class="btn secondary" onclick="document.getElementById('evidenceImport').click()">Import evidence backup</button></div><div id="evidenceStatus" class="muted" aria-live="polite"></div>
+</div>
+<div class="two"><div class="card"><h3>Sample register</h3><p class="muted">Each sample ID is unique within this workspace and linked to its parent study.</p><div id="sampleRegister"></div></div><div class="card"><h3>Research timeline</h3><div id="researchTimeline"></div></div></div>
+<div class="card"><h3>Evidence gallery</h3><p class="muted">Attached images are supporting records. Confirm source, date, scale, and context before using them in a report.</p><div id="evidenceGallery" class="evidence-gallery"></div></div>
+</section>
+
+<section id="analytics" class="page">
+<div class="card"><h2>Analytics & data completeness</h2><p class="muted">Charts and totals below summarize only records entered into this browser. They are not published findings by themselves.</p><div class="grid">
+<div><div class="muted">Core details complete</div><div class="stat" id="aCore">0%</div><div class="bar"><span id="bCore"></span></div></div>
+<div><div class="muted">Abundance + unit</div><div class="stat" id="aAb">0%</div><div class="bar"><span id="bAb"></span></div></div>
+<div><div class="muted">Density + unit</div><div class="stat" id="aDen">0%</div><div class="bar"><span id="bDen"></span></div></div>
+<div><div class="muted">Particle counts</div><div class="stat" id="aCounts">0%</div><div class="bar"><span id="bCounts"></span></div></div>
+</div></div>
+<div class="two"><div class="card"><h3>Records by research data type</h3><div id="focusStats"></div></div><div class="card"><h3>Particle-level colonization</h3><div id="probStats"></div></div></div><div class="card"><h3>Records grouped by plastic type</h3><div id="plasticStats"></div></div>
+<div class="card"><h2>Scientific Data Visualizations</h2><p class="muted">Charts summarize only the records entered in this browser.</p><div class="chartgrid"><div class="chartbox"><h3>Studies by plastic type</h3><div id="plasticChart"></div></div><div class="chartbox"><h3>Measurement availability</h3><div id="measurementChart"></div></div></div></div>
+</section>
+
+<section id="science" class="page">
+<div class="card"><h2>Scientific Analysis Dashboard</h2><p class="muted">Calculated summaries of data you entered. Comparisons only use records that share compatible units and valid counts; these visual summaries are descriptive and do not prove causation.</p><div class="grid"><div><div class="muted">Eligible count records</div><div class="stat" id="scEligible">0</div></div><div><div class="muted">Colonization average</div><div class="stat" id="scAvg">—</div></div><div><div class="muted">Median proportion</div><div class="stat" id="scMedian">—</div></div><div><div class="muted">Records with abundance</div><div class="stat" id="scAbundance">0</div></div></div></div>
+<div class="two"><div class="card"><h3>Colonization by plastic type</h3><p class="muted">Only studies with valid particle-level counts contribute to this summary.</p><div id="scPlastic"></div></div><div class="card"><h3>Abundance distribution by unit</h3><p class="muted">Groups are kept separate by reported unit.</p><div id="scUnits"></div></div></div>
+<div class="card"><h3>Abundance vs colonization</h3><label>Abundance unit to compare</label><select id="scUnitFilter" onchange="renderScientificAnalysis()"><option value="">Choose unit</option></select><div id="scScatter" class="chartbox"></div><div id="scCorr" class="result">Choose a unit with records containing both abundance and valid colonization counts.</div></div>
+<div class="card"><h3>Interpretation safeguards</h3><ul><li>Abundance values with different units are not pooled.</li><li>Colonization percentages are calculated from count records only.</li><li>Scatterplots and correlation estimates are exploratory; they do not demonstrate causal relationships.</li><li>Very small samples may yield unstable or uninformative correlation estimates.</li></ul></div>
+</section>
+
+<section id="compare" class="page">
+<div class="card"><h2>Study Comparison</h2><p class="muted">Compare recorded study information. Different measurement units are shown separately and are not combined into one score.</p>
+<div class="tablewrap"><table><thead><tr><th>Study</th><th>Plastic type</th><th>Abundance</th><th>Bacterial density</th><th>Colonization proportion</th></tr></thead><tbody id="compareRows"></tbody></table></div></div>
+</section>
+
+<section id="calculator" class="page">
+<div class="card"><h2>Probability of an Event Calculator</h2><p>Event: a microplastic particle has detectable bacterial colonization.</p>
+<div class="formgrid"><div><label>Colonized particles (N꜀)</label><input id="calcC" type="number" min="0" step="1" value="35"></div><div><label>Total particles examined (Nₜ)</label><input id="calcT" type="number" min="1" step="1" value="100"></div></div>
+<div class="actions"><button class="btn primary" onclick="calculate()">Calculate</button></div><div id="calcResult" class="result"><div class="muted">Example only</div><div class="big">0.35 = 35%</div><div>For 35 colonized particles out of 100 examined.</div></div>
+<p class="muted">Formula: P(C) = N꜀ ÷ Nₜ. Percentage = P(C) × 100. Use this only when a published study reports both counts for individual particles.</p></div>
+</section>
+
+<section id="method" class="page">
+<div class="card"><h2>Methodology & Research Framework</h2>
+<p>This study examines microplastic abundance and bacterial colonization in selected aquatic environments, with relevance to selected coastal areas of Nasugbu, Batangas. The framework combines probability of an event, descriptive statistics, correlation analysis, and logistic regression. Each method is applied only when the required data are available from the reviewed publications.</p>
+<h3>A. Probability of Bacterial Colonization</h3>
+<p>This determines the likelihood that an examined microplastic particle has detectable bacterial colonization. Let <b>C</b> represent the event that colonization is detected.</p>
+<div class="result"><b>Formula</b><p><b>P(C) = N<sub>C</sub> / N<sub>T</sub></b></p><p>Percentage = P(C) × 100</p></div>
+<p>Where <b>P(C)</b> is the probability of bacterial colonization, <b>N<sub>C</sub></b> is the number of colonized microplastic samples, and <b>N<sub>T</sub></b> is the total number of microplastic samples examined.</p>
+<p><b>Example:</b> If 35 of 50 examined particles show colonization, P(C) = 35 / 50 = 0.70 or 70%. This calculation is made only when both counts are reported.</p>
+<h3>B. Descriptive Statistical Model</h3>
+<p>This summarizes average microplastic abundance across sampling locations. Abundance values must use comparable units before calculating a mean.</p>
+<div class="result"><b>Formula</b><p><b>x̄ = Σx / n</b></p></div>
+<p>Where <b>x̄</b> is mean abundance, <b>x</b> is a recorded abundance value, and <b>n</b> is the number of locations or observations. Values reported in incompatible units or using non-comparable methods are summarized separately, not pooled.</p>
+<h3>C. Correlation Model</h3>
+<p>This examines whether microplastic abundance is associated with bacterial colonization rate across matched sampling locations or observations. Pearson’s correlation coefficient may be used when paired numerical data are available and the relationship is reasonably linear.</p>
+<div class="result"><b>Pearson correlation coefficient</b><p><b>r = Σ[(x − x̄)(y − ȳ)] / √[Σ(x − x̄)² Σ(y − ȳ)²]</b></p></div>
+<p>Here, <b>x</b> is abundance, <b>y</b> is colonization rate, and <b>r</b> ranges from −1 to +1. Positive values indicate a positive association; negative values indicate an inverse association; values near zero indicate little linear association. Correlation does not establish causation. This analysis requires paired data from the same locations or comparable sampling units.</p>
+<h3>D. Logistic Regression Model</h3>
+<p>Logistic regression may estimate the probability that an individual microplastic particle has detectable colonization using explanatory variables. The outcome must be particle-level binary data:</p><ul><li><b>Yᵢ = 1</b> if colonization is detected.</li><li><b>Yᵢ = 0</b> if colonization is not detected.</li></ul>
+<div class="result"><b>Logistic function</b><p><b>P(Yᵢ = 1) = 1 / (1 + e<sup>−z</sup>)</b></p><p><b>z = β₀ + β₁X₁ + β₂X₂ + … + βₖXₖ</b></p></div>
+<p>Where P(Yᵢ = 1) is the estimated probability for particle i; β₀ is the intercept; β₁ through βₖ are estimated coefficients; and X₁ through Xₖ are explanatory variables. Possible predictors include plastic type and site-associated abundance. Particle size, surface condition, or other variables are included only if consistently reported and usable. Plastic types must be appropriately coded.</p>
+<p>Logistic regression requires sufficient individual particle observations, both colonized and non-colonized outcomes, and usable predictor data. Summary counts alone or incompatible measurements may not support a reliable model. When requirements are not met, use supported probability calculations and descriptive summaries instead.</p>
+<h3>E. Website Development Framework</h3>
+<p>The website organizes published research and presents only calculations supported by the secondary data. It does not create or assume unreported measurements.</p>
+<h4>Website Inputs</h4><p>Inputs may include study/site location, sampling volume or area, reported abundance, plastic type, total particles examined, colonized-particle counts, and explanatory variables when consistently reported. Records retain source information for traceability.</p>
+<h4>Website Processing</h4><p>The system organizes records, performs valid unit standardization when conversion information permits, calculates colonization probability when both counts are available, and compares locations only when measurements are sufficiently comparable. Logistic regression is conditional on suitable particle-level outcomes and predictors.</p>
+<h4>Website Outputs</h4><p>Outputs may include study records, descriptive summaries, colonization probabilities, location comparisons, and model estimates when requirements are met. If data are insufficient, the website indicates that the analysis is unavailable rather than displaying unsupported results.</p>
+<h4>Website Evaluation</h4><p>Calculation accuracy will be checked against independently verified calculations; functionality will be assessed through feature testing; usability and acceptability will be evaluated through user feedback. Results will be reported only after actual testing and evaluation.</p>
+<h3>Goals of the Framework</h3><ol><li>Describe microplastic abundance across selected aquatic environments using published studies that report particle counts and sampling volume.</li><li>Calculate colonization probability when colonized-particle and total-particle counts are available.</li><li>Examine abundance–colonization association only with matched numerical observations.</li><li>Consider logistic regression only with sufficient particle-level outcomes and explanatory variables.</li><li>Develop and evaluate the website for calculation accuracy, functionality, usability, and acceptability.</li></ol>
+<h3>Data Requirements and Conditions</h3><ul><li>Probability: colonized count and total examined count.</li><li>Mean abundance: comparable abundance values and units.</li><li>Pearson correlation: paired abundance and colonization-rate values.</li><li>Logistic regression: particle-level binary outcomes and corresponding predictors.</li><li>Valid probability: 0 ≤ N<sub>C</sub> ≤ N<sub>T</sub>, N<sub>T</sub> &gt; 0, and 0 ≤ P(C) ≤ 1.</li><li>Microplastic particle size definition used in the study: 0 &lt; s &lt; 5 mm.</li><li>Different units (e.g., particles/L and particles/m³) require scientifically valid conversion before comparison. Bacterial cells/mm² and community composition are not particle-level colonization counts.</li><li>Website evaluation requires independently checked calculation test cases, a functional checklist, and actual user feedback; results must not be assumed.</li></ul>
+<h3>Application of the Framework</h3><p>The framework guides review of published studies on microplastic abundance and bacterial colonization. Philippine studies inform microplastic occurrence in aquatic environments, while international literature may contribute colonization evidence and factors associated with it. Analyses are used only when their data requirements are met. If publications do not provide required data, results are summarized descriptively and limitations are stated. Bacterial density and microbial community composition are not converted into particle-level colonization probabilities.</p>
+<h3>Research integrity and verification</h3><p>Publication/source verification and numerical-data verification are separate checks. The website does not automatically authenticate publications or measurements. Confirm the original paper, reported values, units, sample matrix, uncertainty, and source context before marking numerical data verified. Location markers remain approximate unless exact source-supported coordinates are provided.</p>
+</div></section>
+<section id="presentation" class="page"><div class="card"><h2>Presentation Mode</h2><p class="muted">A simplified overview for presenting your prototype. This reflects records currently saved in this browser.</p><div class="grid"><div><div class="muted">Studies saved</div><div class="stat" id="pStudies">0</div></div><div><div class="muted">Verified sources</div><div class="stat" id="pVerified">0</div></div><div><div class="muted">Eligible particle records</div><div class="stat" id="pEligible">0</div></div><div><div class="muted">Audit flags</div><div class="stat" id="pIssues">0</div></div></div><h3>Colonization proportions (only studies with counts)</h3><div id="pBars"></div><div class="actions"><button class="btn primary" onclick="window.print()">Print / Save as PDF</button><button class="btn secondary" onclick="generateReport()">Generate text report</button><button class="btn secondary" onclick="startWalkthrough()">Guided walkthrough</button></div></div></section>
+</section>
+<section id="printReport" class="print-report">
+<h1>Plastisphere — Research Data Report</h1>
+<p>Summary of records entered by the user. This report does not independently verify the publications.</p>
+<div id="printSummary"></div><h2>Study Records</h2>
+<table><thead><tr><th>Study / Author</th><th>Location</th><th>Plastic</th><th>Abundance</th><th>Bacterial density</th><th>Colonization</th><th>Source</th></tr></thead><tbody id="printRows"></tbody></table>
+<h2>Data quality notes</h2><div id="printAudit"></div>
+</section>
+<div id="walkOverlay" class="walkoverlay"><div class="walkcard"><div class="walkstep" id="walkCount">STEP 1</div><h2 id="walkTitle"></h2><p id="walkText"></p><div class="actions"><button class="btn secondary" onclick="endWalkthrough()">Exit</button><button class="btn secondary" id="walkBack" onclick="walkMove(-1)">Back</button><button class="btn primary" id="walkNext" onclick="walkMove(1)">Next</button></div></div></div>
+<footer>Plastisphere · Philippine Microplastic Research Database · Research integrity & import safeguards · Map pins are approximate unless coordinates are supplied.</footer>
+</main>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="">
+</script>
+<script>
+const KEY='microplast_research_hub_v17';
+const PREVIOUS_KEYS=['microplast_research_hub_v16','microplast_research_hub_v15','microplast_research_hub_v14','microplast_research_hub_v13','microplast_research_hub_v12','microplast_research_hub_v9'];
+let studies=[];
+// Curated Philippine literature starter records. All are deliberately unverified in-app
+// until the user checks the complete source and author metadata.
+const PHILIPPINE_STARTER_RECORDS = [
+ {id:'ph-lit-butuan-mangrove-2022',title:'Unraveling Microplastic Pollution in Mangrove Sediments of Butuan Bay, Philippines',author:'Author details pending source extraction',location:'Nasipit, Buenavista, and Cabadbaran, Butuan Bay, Philippines',plastic:'HDPE; LDPE; PET; EVA; polyamide; PP',abundance:'71.1',abundanceUnit:'particles/kg',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.3390/su142114469',notes:'2022 primary study. Reported sediment densities: Nasipit 71.1/kg, Buenavista 48.9/kg, Cabadbaran 40.0/kg. 72 particles extracted; fibers 71%; PP was the most abundant polymer (39%). Bacterial colonization/density: NOT REPORTED in the reviewed source summary. Verification status: NEEDS FULL-TEXT VERIFICATION; author list not populated to avoid guessing.',verified:false},
+ {id:'ph-lit-butuan-water-sediment-2025',title:'Assessment of Microplastic Pollution Load and Ecological Risk Index in Surface Water and Sediment Matrices in the Mangrove Ecosystem along Butuan Bay, Southern Philippines',author:'Author details pending source extraction',location:'Butuan City, Buenavista, and Nasipit, Butuan Bay, Philippines',plastic:'PP dominant; 10 polymer types reported',abundance:'322.22 ± 103.41',abundanceUnit:'MPs/m³ (surface water; Buenavista)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.32526/ennrj/23/20240122',notes:'Published 7 March 2025. Buenavista sediment abundance: 88.89 ± 50.33 MPs/kg. Surface-water value entered above. PP was the most abundant polymer; 10 polymer types reported. Bacterial colonization/density: NOT REPORTED in reviewed source summary. Verification status: NEEDS FULL-TEXT VERIFICATION; author list not populated to avoid guessing.',verified:false},
+ {id:'ph-lit-taal-2026',title:'Occurrence and Characterization of Microplastics in Surface Water, Lakebed Sediments, and Sardinella tawilis (Herre, 1927) from Taal Lake, the Philippines',author:'Author details pending source extraction',location:'Mataasnakahoy, San Nicolas, and Santa Teresita, Taal Lake, Philippines',plastic:'Fibers predominant; multiple polymers reported including PET, PVC, PC, nylons, FEP, and poly(m-phenylene terephthalamide)',abundance:'15.4–20.6',abundanceUnit:'particles/L (surface water)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://philjournalsci.dost.gov.ph/occurrence-and-characterization-of-microplastics-in-surface-water-lakebed-sediments-and-sardinella-tawilis-herre-1927-from-taal-lake-the-philippines/',notes:'Philippine Journal of Science, 155(1), February 2026. Lakebed sediment: 12.75–29.5 particles/100 g. All 30 tawilis samples were positive; reported site values 10.2–23.6 particles/fish. These are different sample matrices and units; do not pool. Bacterial colonization/density: NOT REPORTED in reviewed source summary. Article-level publisher page and complete author list verified; DOI 10.56899/155.01.15. Numerical values remain separate by sample matrix and require their own data check.',verified:false},
+ {id:'ph-lit-seagrass-2024',title:'Microplastic pollution on seagrass blades in two coastal bays in Northern Mindanao, Philippines',author:'Author details pending source extraction',location:'Buru-un, Iligan City and Tubajon, Laguindingan, Northern Mindanao, Philippines',plastic:'Polymer types identified by FTIR; see full text for breakdown',abundance:'0.054–0.255',abundanceUnit:'particles/cm² (seagrass blades)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.rsma.2024.103636',notes:'2024 primary study. 53 particles identified by FTIR across four seagrass species; highest reported density was for Cymodocea rotundata. Bacterial colonization/density: NOT REPORTED in reviewed source summary. Verification status: NEEDS FULL-TEXT VERIFICATION; author list not populated to avoid guessing.',verified:false},
+ {id:'ph-lit-southern-mangrove-2025',title:'Spatial and vertical distribution of microplastics in mangrove sediment in the southern Philippines',author:'Author details pending source extraction',location:'Alubijid, Misamis Oriental; Siargao, Surigao del Norte; Bacolod, Lanao del Norte, Philippines',plastic:'PP and polyester prevalent',abundance:'83.33–2250',abundanceUnit:'items/kg (range across sites)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.marenvres.2025.107223',notes:'2025 primary study. Site ranges: Alubijid 750–2250 items/kg; Siargao 250–750 items/kg; Bacolod 83.33–583.33 items/kg. Bacterial colonization/density: NOT REPORTED in reviewed source summary. Verification status: NEEDS FULL-TEXT VERIFICATION; author list not populated to avoid guessing.',verified:false},
+ {id:'ph-lit-milkfish-2023',title:'Microplastic ingestion by adult milkfish Chanos chanos (Forsskål, 1775) in aquaculture system: The case of Butuan Bay, Philippines',author:'Author details pending source extraction',location:'Nasipit and Butuan City, Butuan Bay, Philippines',plastic:'EVA dominant',abundance:'0.20–1.00',abundanceUnit:'items/L (water; range across sites)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.marpolbul.2023.115409',notes:'2023 primary study. Fish contained 5.40–10.27 items/individual across sites; 235 MPs were reported in 29/30 fish (97%). Water and fish are separate matrices. Bacterial colonization/density: NOT REPORTED in reviewed source summary. Verification status: NEEDS FULL-TEXT VERIFICATION; author list not populated to avoid guessing.',verified:false},
+ {id:'ph-lit-vibrio-shrimp-2024',title:'In Vitro Investigation of the Colonization of Microplastic Surfaces by Vibrio parahaemolyticus in Shrimp Litopenaeus vannamei',author:'Author details pending source extraction',location:'Shrimp farm and wet markets in Bulacan, Philippines; in-vitro PE surface experiment',plastic:'Polyethylene (PE), smooth and rough surfaces',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.56899/153.05.17',notes:'2024 primary study, Philippine Journal of Science 153(4), 1691–1702. SEM observations showed V. parahaemolyticus attachment as early as 1 hour. Rough PE showed greater observed attachment, but the difference was not statistically significant. Exact quantitative bacterial density: NOT REPORTED in reviewed source summary. This is an in-vitro colonization study, not a field abundance estimate. Verification status: NEEDS FULL-TEXT VERIFICATION; author list not populated to avoid guessing.',verified:false},
+ {id:'ph-lit-negros-rabbitfish-2020',title:'Microplastics in marine sediments and rabbitfish (Siganus fuscescens) from selected coastal areas of Negros Oriental, Philippines',author:'Author details pending source extraction',location:'Silliman Beach, Dumaguete, Negros Oriental, Philippines',plastic:'Sediment dominated by semi-synthetic rayon microfibers; polymer diversity also assessed in rabbitfish',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.marpolbul.2019.110685',notes:'Published 2019/2020. Primary study examined marine sediment and rabbitfish. Numeric abundance not entered because the exact values were not available in the reviewed source summary. Bacterial colonization/density: NOT REPORTED in reviewed source summary. Verification status: NEEDS FULL-TEXT VERIFICATION; author list not populated to avoid guessing.',verified:false},
+
+ {id:'ph-lit-pangasugan-leyte-2025',title:'Abundance and Characteristics of Microplastic in the Selected Coastal Area of Pangasugan, Baybay City, Leyte, Philippines',author:'Abu Sayed Al Helal; Abu Bakar Siddique; Masum Howlader; Micaela Dador; Victor B. Asio (2025)',location:'Visayas State University beach area, Pangasugan, Baybay City, Leyte, Philippines',plastic:'ABS; EVA; PA; PET',abundance:'132.5',abundanceUnit:'items/L (surface water; mean)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.32871/rmrj2513.01.09',notes:'2025 primary study. 20 composite samples from 20 sites; 53 MPs identified. Mean 132.5 items/L; reported sample range 50–250 items/L. Fibers 62.27%; PA was the most common identified polymer (18/53, 35.4%). Black color 24.5%. Full paper reviewed for these values. Bacterial colonization: NOT REPORTED. Publication/source checked; numeric value checked against full paper, but independent data extraction/uncertainty review is still pending.',verified:true,dataVerified:false},
+ {id:'ph-lit-brookespoint-palawan-2024',title:'Distribution of Microplastics in Coastal Surface Waters at Brooke’s Point, Palawan, Philippines',author:'Jeffrey H. de Castro (2024)',location:'11 coastal surface-water sites, Brooke’s Point, Palawan, Philippines',plastic:'Blue fibers most abundant; full polymer breakdown not entered',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.37569/DalatUniversity.14.3.1298(2024)',notes:'2024 peer-reviewed primary research. Microplastics were detected in samples from all 11 sites. The abstract/source summary does not provide numeric abundance concentrations; numeric field intentionally blank. Bacterial colonization: NOT REPORTED. Publication metadata and abstract checked; needs full-text numeric extraction.',verified:true,dataVerified:false},
+ {id:'ph-lit-cdo-sediment-2024',title:'Microplastic Abundance and Distribution in the Sediment of Cagayan de Oro River, Philippines',author:'Aiza D. Gabriel; Hernando P. Bacosa (2024)',location:'Six upstream-to-downstream sampling stations, Cagayan de Oro River, Mindanao, Philippines',plastic:'PE dominant (43%); blue and fiber-shaped particles prevalent',abundance:'4.4 ± 2.57–33.3 ± 4.44',abundanceUnit:'items/kg (sediment; range across stations)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1080/15320383.2023.2301495',notes:'2024 primary study (published online 3 Jan 2024). Sediment sampling with Van Veen grab; stereomicroscopy and FTIR. Abundance range from abstract: 4.4 ± 2.57 to 33.3 ± 4.44 items/kg. PE 43%; fiber 41%; blue 41%; 0.5–1.0 mm 43%. Bacterial colonization: NOT REPORTED. Publication and abstract checked; numerical data remain pending full-text verification.',verified:true,dataVerified:false},
+ {id:'ph-lit-sarangani-beaches-2025',title:'Spatiotemporal Variations in Rural and Urban Beach Microplastics Accumulation in Sediment along Sarangani Bay Protected Seascape, Mindanao, the Philippines',author:'Arlene S. Escañan; Ming-Huang Wang; Frank T. Acot; Zy D. Perpetua; Recca E. Sajorne; Frank Paolo Jay B. Albarico; Chiu-Wen Chen; Cheng-Di Dong; Hernando P. Bacosa (2025)',location:'Urban and rural beach sediment, Sarangani Bay Protected Seascape, Mindanao, Philippines',plastic:'Polyester; polyethylene; phenoxy resin; polypropylene; PET; butyl methacrylate (season/site-dependent)',abundance:'0.047 (wet-season urban); 0.015 (dry-season urban)',abundanceUnit:'particles/g (sediment; seasonal urban values)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1007/s10661-025-14106-2',notes:'2025 primary study. Total 110 MPs: 87 wet-season and 23 dry-season. Urban beach wet-season abundance 0.047 particles/g and dry-season 0.015 particles/g; seasonal difference reported significant. Polymer proportions vary by season/site. Bacterial colonization: NOT REPORTED. Publication and abstract checked; numeric values pending full-text data verification.',verified:true,dataVerified:false},
+ {id:'ph-lit-iloilo-river-gradient-2023',title:'Abundance of Microplastics in a River-Estuary along a Rural-Urban Gradient Pathway',author:'Jiah G. Sargado; Hansen Maeve C. Quindao; Maria Deanna B. Jolito (2023)',location:'Five sites along Iloilo River, Iloilo, Philippines',plastic:'Films prevalent; most particles transparent and 150–500 µm',abundance:'1–4',abundanceUnit:'particles/L (range across five sites)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://publiscience.org/2025/11/04/abundance-of-microplastics-in-a-river-estuary-along-a-rural-urban-gradient-pathway/',notes:'2023 student primary research published in Publiscience Vol. 6 Issue 1 (31 Dec 2023). Five sites; 10 L water samples per site. Abstract reports 1–4 particles/L; unmonitored rural sites higher than monitored urban sites. Transparent, film-type particles in 150–500 µm size range were common. No DOI identified in reviewed source; classify as primary research / source metadata needs checking. Bacterial colonization: NOT REPORTED. Numerical values not independently full-text verified.',verified:false,dataVerified:false},
+{id:'ph-lit-pasig-marikina-fish-2023',title:'Microplastics contamination in the fishes of selected sites in Pasig River and Marikina River in the Philippines',author:'Emilyn Q. Espiritu; Raymond S. Rodolfo; Sofia Maria J. Evangelista; Jillian Jay G. Feliciano; Alexandra Marie N. Sumaway; Jiena Lynne R. Pauco; Karl Vincent N. Alvarez; Erwin P. Enriquez (2023)',location:'Selected sites along Pasig River and Marikina River, Metro Manila, Philippines; fish specimens (Oreochromis niloticus, Arius manillensis, Pterygoplichthys spp.)',plastic:'Polypropylene (PP) and polyethylene (PE) predominated; fragments common',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.marpolbul.2023.114573',notes:'2023 peer-reviewed primary research/short communication. Verified publication metadata and abstract via PubMed and publisher/Ateneo repository. Raman microspectroscopy used; abstract confirms majority MPs were PP and PE fragments, many under 1.6 mm. Numerical abundance/counts per fish NOT REPORTED in reviewed abstract; not entered. Bacterial colonization: NOT REPORTED. Source record checked; numeric-data verification not applicable to absent abstract values; full-text extraction remains pending.',verified:true,dataVerified:false},
+ {id:'ph-lit-laguna-north-shore-2023',title:'Microplastics in Northern Laguna Lake’s Shoreline Sediments',author:'Cervinia V. Manalo; Cherrylene M. Bolante; Amelia B. Hizon-Fradejas (2023)',location:'Northern shoreline sediments of Laguna Lake, Philippines',plastic:'Microplastics; polymer/profile details require full-text review',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.56899/152.01.40',notes:'Peer-reviewed Philippine Journal of Science article, 152(1), 515–527 (February 2023). Study investigates microplastic content/type in shoreline sediment from northern Laguna Lake and potential sources. Publication metadata checked; numerical abundance not entered because not verified from reviewed abstract/source snippet. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-seagrass-northern-mindanao-2024',title:'Microplastic pollution on seagrass blades in two coastal bays in Northern Mindanao, Philippines',author:'Joanna Mea Celmar; Aiza D. Gabriel; Chin-Chang Hung; Hernando P. Bacosa (2024)',location:'Buru-un, Iligan City and Tubajon, Laguindingan, Northern Mindanao, Philippines',plastic:'Microplastics on seagrass blades; species include Thalassia hemprichii, Cymodocea rotundata, Enhalus acoroides, Halodule uninervis',abundance:'0.054 ± 0.061 to 0.255 ± 0.306',abundanceUnit:'particles/cm² (reported density range)',density:'',densityUnit:'',total:'53 particles identified as microplastics',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.rsma.2024.103636',notes:'2024 primary research article. FTIR identified 53 particles; microplastic density range reported in the abstract as 0.054 ± 0.061 to 0.255 ± 0.306 n/cm²; Cymodocea rotundata had the highest density. Publication and abstract checked; exact species/site-specific values require full-text verification. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-philippine-sea-abyssal-2025',title:'Stratification and deposition pathways of microplastics in the abyssal sediments of the Philippine Sea',author:'Hua Deng; Yutao Fu; Ming Su; Daohua Chen; Huiqiang Yao; Yufang Tan; Lixue Zhang; Jinlian Wang; Yinan Deng (2025)',location:'Philippine Sea; sediment cores from 11 stations',plastic:'Small fibers (<1 mm), mainly polypropylene (PP) and polyethylene (PE)',abundance:'218.4 ± 303.0',abundanceUnit:'items/kg dry weight (reported average)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.watres.2025.124425',notes:'2025 primary research in Water Research. MPs detected across sediment core layers (0–20 cm) at 11 stations; reported average abundance 218.4 ± 303.0 items/kg dry weight. Enrichment in surface (0–5 cm) and deep (15–20 cm) layers; small fibers dominated, mainly PP and PE. Publication and abstract checked; numerical full-text/table verification pending. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-pasig-wet-sediment-2025',title:'Assessment of microplastics and heavy metal contamination in surficial sediments of Pasig River, Philippines during wet season',author:'Clarissa Ileana L. Ilao; Joan Cecilia C. Casila; Tonni Agustiono Kurniawan; Ronnie S. Sampang; Lars Lerry T. Panganiban; Liza B. Patacsil; Jomel S. Limbago (2025)',location:'Pasig River, Metro Manila, Philippines; wet-season surficial sediment',plastic:'Microplastics; heavy metals also analyzed',abundance:'2700–28250',abundanceUnit:'particles/kg sediment (reported range)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.jconhyd.2025.104527',notes:'2025 primary research, Journal of Contaminant Hydrology 270, 104527. Abstract/highlights report microplastic abundance range 2,700–28,250 particles/kg in surficial Pasig River sediments during wet season; heavy metals studied alongside MPs. Publication and abstract checked; numeric verification against full text pending. This is a sediment study and is distinct from the V24 Pasig/Marikina fish study. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-urban-rural-beaches-2025',title:'Meso- and microplastics accumulation and ecological risks in Philippine urban and rural sandy beaches',author:'Zy D. Perpetua; Frank Paolo Jay B. Albarico; Rey Y. Capangpangan; Ruei-Feng Shiu; Yee Cheng Lim; Chiu-Wen Chen; Cheng-Di Dong; Hernando P. Bacosa (2025)',location:'Urban and rural sandy beaches in the Philippines (site-specific locations to confirm from full text)',plastic:'Mesoplastics and large microplastics; mesoplastics commonly film-shaped, large microplastics commonly foam-shaped',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://www.sciencedirect.com/science/article/pii/S0272771425002926',notes:'2025 primary research in Estuarine, Coastal and Shelf Science (Vol. 323, article 109414). Abstract/highlights report urban-rural differences in accumulation and ecological risk; mesoplastics 38% film-shaped and large microplastics 66% foam-shaped. Numeric abundance not entered because not extracted from the reviewed abstract. Publication metadata/abstract checked; full-text site and numeric verification pending. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+
+ {id:'ph-lit-tacloban-fish-2025',title:'Microplastics in commercially sold fish in a coastal city of the Philippine Islands, Western Pacific',author:'Kenney D. Benaires; Leni G. Yap-Dejeto; Richard B. Parilla (2025)',location:'Wet markets, Tacloban City, Philippines',plastic:'Cellulose propionate; HDPE; EPDM; polyacetal; fibers, film, pellets, fragments',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.rsma.2025.104025',notes:'2025 primary research, Regional Studies in Marine Science, article 104025. Fish-gut MPs assessed using microscopy and FTIR. Abstract highlights report MPs in guts of most purchased fish and highest average particle number in Rastrelliger faughni; polymers highlighted include cellulose propionate, HDPE, EPDM, and polyacetal. Numeric abundance not entered because exact figures were not verified from abstract. Bacterial colonization: NOT REPORTED. Publication metadata/abstract checked; full-text numeric verification pending.',verified:true,dataVerified:false}, {id:'ph-lit-cebu-edible-fish-2024',title:'Occurrence, characterization, and hazard assessment of microplastics in edible tissues of commercial fishes from public wet markets in Cebu Province, Philippines',author:'Hemres M. Alburo; Kristyne Rose C. Geolin; Lora Mae G. Villegas; Rosalyn P. Alburo (2024)',location:'Public wet markets across eight municipalities/cities in Cebu Province, Philippines',plastic:'15 polymer types reported, including PVA, PA, PVC; polymer hazard index evaluated',abundance:'389',abundanceUnit:'particles (total identified; edible tissues)',density:'',densityUnit:'',total:'389',colonized:'',notColonized:'',source:'https://doi.org/10.22034/ijab.v12i4.2331',notes:'2024 primary study in International Journal of Aquatic Biology 12(4), 309–320. Abstract reports 389 identified MPs: benthic fish 197 and pelagic fish 192; 11 fish species from 8 Cebu municipalities/cities. Argao highest count (60), Daanbantayan lowest. Euthynnus affinis 74 particles; Scarus psittacus and Cypselurus opisthopus 64 each. Abstract says 30% of samples confirmed as MPs; interpretation of that denominator requires full-text review. Bacterial colonization: NOT REPORTED. Publication and abstract checked; full-text numeric validation pending.',verified:true,dataVerified:false}, {id:'ph-lit-laguna-batangas-bivalves-2025',title:'Assessment and Analysis of Microplastics in Commercially Sold Bivalves from Los Baños, Laguna, and Lipa, Batangas, Philippines',author:'Cyrene M. Bolaños; Amelia B. Hizon-Fradejas (2025)',location:'Commercial markets in Los Baños, Laguna and Lipa, Batangas, Philippines; bivalves including Perna viridis, Venerupis philippinarum, Corbicula manilensis',plastic:'Fibers and fragments; polymer types include PP/EVA, PP, PP/PETE, PP/Nitrile, PU; LDPE/EVA dominant',abundance:'0.52 ± 0.13–2.94 ± 0.65',abundanceUnit:'MP/g fresh weight (reported range across bivalves)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.56557/upjoz/2025/v46i135094',notes:'2025 primary research, Uttar Pradesh Journal of Zoology 46(13), 142–152. Abstract reports MP concentration range 0.52 ± 0.13 to 2.94 ± 0.65 MP/g fresh weight and 1.50 ± 0.34 to 2.67 ± 0.66 MP/individual; separate units are preserved. Market-origin samples and species-level details require full-text extraction before attributing individual values. Bacterial colonization: NOT REPORTED. Publication metadata and abstract checked; numerical verification pending.',verified:true,dataVerified:false}, {id:'ph-lit-sorsogon-bivalves-2025',title:'Microplastic Contamination in Commercially Important Bivalves of Sorsogon Bay, Philippines',author:'Sarina Mae Bien Arciga; Charmaine Ardales Malonzo; Kenneth Nabor Ballaran (2025)',location:'Sorsogon Bay, Philippines; Perna viridis, Atrina pectinata, Paphia undulata',plastic:'Fragments (70.1%), fibers (18.4%), pellets (11.5%); PP (53%), PS (38%), PA (9%)',abundance:'0.44; 0.07; 0.06',abundanceUnit:'items/individual (P. viridis; P. undulata; A. pectinata, respectively)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.35762/AER.2025015',notes:'2025 original research, Applied Environmental Research 47(2). Abstract reports mean abundance 0.44 items/individual in Perna viridis, 0.07 in Paphia undulata, and 0.06 in Atrina pectinata. Shape and polymer percentages are also reported in abstract. Publication metadata and abstract checked; numerical verification against full-text tables pending. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false}, {id:'ph-lit-cavite-galunggong-bacteria-2025',title:'Microplastics, Bacterial Isolates, and Antimicrobial Resistance Profiles in Decapterus macrosoma from Cavite, Philippines',author:'Genuine Nacino; Supachai Basit (2025)',location:'Cavite, Philippines; shortfin scad (Decapterus macrosoma)',plastic:'Microplastics in fish stomachs; bacterial isolates and antimicrobial resistance profiles investigated',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.65166/bevs3330',notes:'2025 research article. Source title and abstract identify integrated assessment of microplastics, bacterial isolates, and antimicrobial-resistance profiles in 100 fish specimens. Numeric microplastic abundance, bacterial isolate counts, and resistance results not entered pending full-text extraction. Do not interpret this as direct bacterial biofilm-colonization testing on plastic surfaces. Publication/abstract source checked; full-text numeric verification pending.',verified:true,dataVerified:false},];
+const PHILIPPINE_CONFIRMED_RECORDS = [
+ {
+  "id": "ph-lit-laguna-westbay-2026",
+  "title": "Microplastic distribution in surface water and sediments: Water quality dynamics in Laguna Lake West Bay, Philippines",
+  "author": "Authors listed in publisher record",
+  "location": "West Bay, Laguna de Bay, Philippines",
+  "plastic": "HDPE; LDPE; EVA",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.54645/202619SupOKX-71",
+  "notes": "2026 primary study. Four sampling locations; samples collected March–April 2025. Wet peroxide oxidation, density separation, and FTIR. Sediments reportedly contained higher concentrations than surface water. Exact abundance values: NOT ENTERED pending full-text extraction. Bacterial colonization: NOT REPORTED in reviewed record. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-pagbilao-mudcrab-2025",
+  "title": "Ecological Implications of Isolated Microplastics from Mud Crab, Scylla serrata, and Its Estuarine Habitat in Pagbilao, Quezon Province, the Philippines",
+  "author": "Nathaniel N. Reyes; John Vincent R. Pleto; Daniel Edison M. Husana",
+  "location": "Pagbilao Mangrove Forest, Quezon, Philippines",
+  "plastic": "Polymer identity not determined",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://philjournalsci.dost.gov.ph/ecological-implications-of-isolated-microplastics-from-mud-crab-scylla-serrata-and-its-estuarine-habitat-in-pagbilao-quezon-province-the-philippines/",
+  "notes": "2025 primary study. Examined 10 mud crabs and 10 sediment samples. Previously quoted totals (490 crab particles; 476 sediment particles) require direct full-text recheck and are intentionally not entered as numeric abundance. Polymer types: NOT REPORTED. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-cebu-brachyuran-2026",
+  "title": "Evaluating the influence of polymer identity versus particle abundance on microplastic pollution indices in brachyuran crabs",
+  "author": "Authors listed in publisher record",
+  "location": "Mangrove habitats, Cebu, Philippines",
+  "plastic": "Polymer identity assessed; see full text",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.envc.2026.101466",
+  "notes": "2026 primary study. Crab gastrointestinal tracts and gills examined; alkaline digestion, density separation, vacuum filtration, and ATR-FTIR. Publisher page contains an internal count discrepancy (498 vs 499 for Baptozius vinosus); do not use disputed count without checking full text. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-ph-beaches-2025",
+  "title": "Meso- and microplastics accumulation and ecological risks in Philippine urban and rural sandy beaches",
+  "author": "Authors listed in publisher record",
+  "location": "Urban and rural sandy beaches, Philippines",
+  "plastic": "Foam-shaped large microplastics reported",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.ecss.2025.109414",
+  "notes": "2025 primary study. Includes mesoplastics (5–25 mm) and large microplastics (1–5 mm). Only 1–5 mm observations qualify for the microplastic-only dataset. Do not combine mesoplastic counts with microplastic counts. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-siargao-fish-water-2026",
+  "title": "Microplastic pollution in a Philippine protected area: evidence from Siargao Island’s surface waters and Siganus spp.",
+  "author": "Authors listed in publisher record",
+  "location": "Siargao Island Protected Landscape and Seascape, Philippines",
+  "plastic": "Fibers predominant",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1007/s44533-026-00022-y",
+  "notes": "2026 primary study. Six surface-water stations and rabbitfish samples. Previously quoted numerical results require full-text verification before numeric import. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-philippine-sea-abyssal-2026",
+  "title": "Stratification and deposition pathways of microplastics in the abyssal sediments of the Philippine Sea",
+  "author": "Authors listed in publisher record",
+  "location": "Philippine Sea, Philippines",
+  "plastic": "Polypropylene and polyethylene fibers reported",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.watres.2025.124425",
+  "notes": "2026 publication record; DOI registered 2025. Sediment cores from 11 stations, 0–20 cm. Previously quoted mean abundance 218.4 ± 303.0 items/kg dry weight should be checked against full text before using quantitatively. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-agusan-marsh-fish-2026",
+  "title": "Microplastic ingestion and distribution in demersal fishes reveals wetland sink dynamics in the Agusan Marsh Wildlife Sanctuary, Philippines",
+  "author": "Roland Care B. Burdeos; Joycelyn C. Jumawan; Giovanni Felicitas; Roland Gier Delara; Ethel Keleste; Temmy P. Vales; Felmer S. Latayada; Romell A. Seronay; Sherley Ann T. Inocente; Marybeth Hope T. Banda; Rey Y. Capangpangan (2026)",
+  "location": "Agusan Marsh Wildlife Sanctuary, Philippines",
+  "plastic": "12 polymer types in fish; 23 in environmental samples",
+  "abundance": "340 ± 36.3",
+  "abundanceUnit": "items/m³ (surface water, Lake Tugno)",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.scitotenv.2026.182197",
+  "notes": "2026 primary study. Examined demersal fish and environmental samples. Abstract-verified results: Lake Tugno surface water 340 ± 36.3 items/m³ (102 recovered); Lake Tugno sediment 38.67 ± 5.49 items/kg (87 recovered); fish n=60 with 100% microplastic occurrence; 1,314 suspected fish particles and 491 confirmed (37.4%); 487 suspected environmental particles and 317 confirmed (64.7%). Pterygoplichthys spp. in PLS averaged 12.2 items/individual, maximum 30. These figures are abstract-checked only; full-text/table verification remains pending. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-taguibo-river-2024",
+  "title": "Microplastic Pollution in Mindanao's Taguibo River Watershed Forest Reserve: Characterization, and Distribution Patterns, and Implications for Freshwater Ecosystem Conservation",
+  "author": "Authors listed in publisher record",
+  "location": "Taguibo River Watershed Forest Reserve, Mindanao, Philippines",
+  "plastic": "Polymer characterization reported; consult full text",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.14416/j.asep.2024.06.007",
+  "notes": "2024 primary study. Three sites; water and sediment matrices. Previously reported water and sediment means are not imported here pending source-level numeric verification. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-pasig-sediment-2025",
+  "title": "Assessment of microplastics and heavy metal contamination in surficial sediments of Pasig River, Philippines during wet season",
+  "author": "Authors listed in publisher record",
+  "location": "Pasig River, Metro Manila, Philippines",
+  "plastic": "See full text",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.jconhyd.2025.104527",
+  "notes": "2025 primary study. Wet-season surficial sediment. Previously quoted 2,700–28,250 particles/kg requires full-text verification before numeric import. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-lake-mainit-2025",
+  "title": "Microplastic distribution in the surface water and potential fish uptake in an oligotrophic lake (Lake Mainit, Philippines)",
+  "author": "Authors listed in publisher record",
+  "location": "Lake Mainit, Philippines",
+  "plastic": "Polyamide reported; fibers predominant",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.jconhyd.2025.104603",
+  "notes": "2025 primary study. Ten sampling sites; surface water and fish-uptake assessment. Previously quoted 313.33 ± 252.11 particles/m³ requires full-text extraction before numeric import. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-baybay-leyte-2025",
+  "title": "Microplastic abundance, characteristics, and associated ecological risk assessment in the selected coastal areas of Baybay City, Leyte, Philippines",
+  "author": "Abu Sayed Al Helal; Abu Bakar Siddique; Teofanes A. Patindol; Kleer Jeann G. Longatang; Deejay M. Lumanao; Anabella B. Tulin; Molla Rahman Shaibur (2025)",
+  "location": "Selected coastal areas, Baybay City, Leyte, Philippines",
+  "plastic": "ABS; EVA; PETE; PA; PS; PP",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.rsma.2025.104246",
+  "notes": "2025 primary study. Water and sediment samples; fibers dominant. Abstract reports water 50.0–216.67 ± 28.9 items/L and sediment 233.3 ± 57.7–516.67 ± 28.9 items/kg (10 coastal villages). Matrix-specific numeric ranges are recorded in notes only; no single abundance value entered to avoid mixing water and sediment units. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-taal-lake-2026-confirmed",
+  "title": "Occurrence and Characterization of Microplastics in Surface Water, Lakebed Sediments, and Sardinella tawilis (Herre, 1927) from Taal Lake, the Philippines",
+  "author": "Margaret L.C. de Guzman; John Patrick M. Bisquera; Paul Jimuel S. Rosales; Melody Anne B. Ocampo; Jay T. Dalet; Maria Theresa M. Mutia; Glenn L. Sia Su (2026)",
+  "location": "Mataasnakahoy, San Nicolas, and Santa Teresita, Taal Lake, Philippines",
+  "plastic": "Fibers predominant; multiple polymers identified",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://philjournalsci.dost.gov.ph/occurrence-and-characterization-of-microplastics-in-surface-water-lakebed-sediments-and-sardinella-tawilis-herre-1927-from-taal-lake-the-philippines/",
+  "notes": "2026 primary study, Philippine Journal of Science 155(1). Article-level source and complete author list verified. DOI: 10.56899/155.01.15. Water, sediment, and fish matrices must remain separate. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-laguna-north-2023",
+  "title": "Microplastics in Northern Laguna Lake’s Shoreline Sediments",
+  "author": "Authors listed in journal record",
+  "location": "Northern Laguna Lake shoreline, Philippines",
+  "plastic": "See full text",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.56899/152.01.40",
+  "notes": "2023 primary study. Shoreline sediment investigation. Exact abundance and polymer breakdown not entered pending full-text extraction. Bacterial colonization: NOT REPORTED. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-manilabay-ldpe-attachment-2023",
+  "title": "Attachment of potential cultivable primo-colonizing bacteria and its implications on the fate of low-density polyethylene (LDPE) plastics in the marine environment",
+  "author": "Bitalac et al. (verify complete author list in publisher record)",
+  "location": "Manila Bay, Philippines; laboratory LDPE experiment",
+  "plastic": "LDPE",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1016/j.jhazmat.2023.131124",
+  "notes": "2023 primary study directly relevant to bacterial attachment. Reports bacterial isolates and LDPE attachment/degradation observations. Do not infer bacterial density where a numerical value is not extracted. Distinguish laboratory experiment from field abundance. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ },
+ {
+  "id": "ph-lit-manilabay-sediment-bacteria-2022",
+  "title": "Potential of sediment bacterial communities from Manila Bay (Philippines) to degrade low-density polyethylene (LDPE)",
+  "author": "Gomez and Onda (verify complete author list in publisher record)",
+  "location": "Manila Bay, Philippines; sediment-derived bacterial communities tested with LDPE",
+  "plastic": "LDPE",
+  "abundance": "",
+  "abundanceUnit": "",
+  "density": "",
+  "densityUnit": "",
+  "total": "",
+  "colonized": "",
+  "notColonized": "",
+  "source": "https://doi.org/10.1007/s00203-022-03366-y",
+  "notes": "2022 primary study on sediment bacterial communities and LDPE interaction/degradation. Exact quantitative colonization or degradation values not entered pending full-text extraction. Do not merge with the separate 2023 LDPE attachment study. Publication record confirmed in publisher/journal/PubMed/repository source. Numerical fields intentionally left blank where exact values were not independently checked.",
+  "verified": true
+ }
+ ,{id:'ph-lit-navotas-sitio-pulo-2023',title:'Assessment of Microplastics in the Surface Water of Sitio Pulo, Navotas, Metro Manila',author:'Mark Lester C. Galicia; Carl Luis P. Flestado; Jeff Ryan S. Magalong; Ronald Benz L. Rivera; Kim M. Villacorte; William Peter G. Sarmiento; Chester C. Deocaris (2023)',location:'Coastal and lagoon surface waters, Sitio Pulo, Brgy. Tanza I, Navotas City, Metro Manila, Philippines',plastic:'Polyethylene (PE) and polypropylene (PP); fragments',abundance:'449',abundanceUnit:'microplastic fragments (total recovered; surface-water samples)',density:'',densityUnit:'',total:'449 fragments',colonized:'',notColonized:'',source:'https://doi.org/10.35762/AER.2023001',notes:'Original research article in Applied Environmental Research 45(1), published 10 March 2023. 449 fragments isolated; median length 1.096 mm (IQR 0.809–1.578 mm). Study sampled coastal and lagoon surface waters in July 2019. Polymer composition included PE and PP. Publication and abstract checked; no normalized abundance per volume entered because volume-based concentration was not stated in the abstract. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-manila-bay-river-mouths-2021',title:'Microplastics Occurrence in Surface Waters and Sediments in Five River Mouths of Manila Bay',author:'Ezra D. Osorio; Maria Antonia N. Tanchuling; Ma. Brida Lea D. Diola (2021)',location:'Cañas, Meycauayan, Parañaque, Pasig, and Tullahan river mouths draining into Manila Bay, Philippines',plastic:'PP, HDPE, LDPE, PS; fragments most abundant',abundance:'1580–57665',abundanceUnit:'particles/m³ (surface water; range reported in abstract)',density:'386–1357',densityUnit:'particles/kg dry sediment (range reported in abstract)',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.3389/fenvs.2021.719274',notes:'2021 primary research in Frontiers in Environmental Science. MPs detected at all five river mouths. Abstract reports surface-water concentrations 1,580–57,665 particles/m³ and dry-sediment abundance 386–1,357 particles/kg; fragments most abundant. Abstract and publication metadata checked; numerical values are abstract-level and full-text/table verification is pending. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-baseco-port-sediment-2021',title:'Occurrence of microplastics in the sediments of Baseco Port area at Manila Bay, Philippines',author:'L. J. A. Castro; A. M. Monsada; K. D. Cruz (2021)',location:'Baseco Port area, Manila Bay, Metro Manila, Philippines; nine sampling stations',plastic:'Fragments, foam, fibers, film, pellets, and filaments',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1088/1755-1315/958/1/012009',notes:'2021 preliminary primary research published in IOP Conference Series: Earth and Environmental Science 958, 012009. Nine sediment stations; reported average particle size 1.6 ± 1.4 mm. Numeric abundance not available in reviewed abstract and left blank. Publication/abstract checked; data needs full-text verification. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-metro-manila-air-2023',title:'Breathing plastics in Metro Manila, Philippines: presence of suspended atmospheric microplastics in ambient air',author:'Rodolfo A. Romarate II; Sheila Mae B. Ancla; Dawn May M. Patilan; Sherley Ann T. Inocente; Christine Joy M. Pacilan; Astrid L. Sinco; Jaime Q. Guihawan; Rey Y. Capangpangan; Arnold A. Lubguban; Hernando P. Bacosa (2023)',location:'Sixteen cities and one municipality in Metro Manila, Philippines; ambient air',plastic:'Suspended atmospheric microplastics; polyester about 74% of identified types',abundance:'155',abundanceUnit:'confirmed suspended atmospheric microplastic particles (study total)',density:'0.023',densityUnit:'SAMP/NCM (highest reported concentration at Muntinlupa and Mandaluyong)',total:'155 particles confirmed',colonized:'',notColonized:'',source:'https://doi.org/10.1007/s11356-023-26117-y',notes:'2023 primary research, Environmental Science and Pollution Research. Confirmed 155 suspended atmospheric microplastic particles across 17 sampling areas; highest reported concentration 0.023 SAMP/NCM in Muntinlupa and Mandaluyong. Polyester comprised approximately 74% of types. Atmospheric matrix—not aquatic; retain separately from aquatic abundance comparisons. Publication and abstract checked; numeric full-text verification pending. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-microplastic-extraction-tropical-beach-2023',title:'Assessing the efficiency of microplastics extraction methods for tropical beach sediments and matrix preparation for experimental controls',author:'JD Jan Danielle P. Bonita; Norchel Corcia F. Gomez; Deo Florence L. Onda (2023)',location:'Marine Science Institute and Bolinao Marine Laboratory research facilities, Philippines; tropical beach sediment methods study',plastic:'Methodological study comparing microplastic extraction and matrix preparation approaches',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.3389/fmars.2023.1285041',notes:'Original methods research published in Frontiers in Marine Science, 3 November 2023. Focus is extraction-method efficiency and experimental matrix/control preparation for tropical beach sediments, rather than a field abundance survey. Do not use as a concentration record. Publication metadata checked; detailed method comparison requires full-text review. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+
+ {id:'ph-lit-lake-sampaloc-yambo-2023',title:'Microplastic Occurrence in Rural and Urban Surface Waters: The Cases of Lake Sampaloc and Lake Yambo in San Pablo City, Laguna, Philippines',author:'Fatima A. Natuel; Damasa B. Magcale-Macandog; Decibel V. Faustino-Eslava; Loucel E. Cui; Stefan Hotes (2023)',location:'Surface waters of Lake Sampaloc and Lake Yambo, San Pablo City, Laguna, Philippines',plastic:'Fibers, colored particles, small-sized MPs (<2 mm); characterization details in source',abundance:'483–989 (Sampaloc); 344–789 (Yambo)',abundanceUnit:'particles/m³ (site ranges from article abstract)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.54645/202316SupBDL-47',notes:'2023 peer-reviewed primary study in SciEnggJ 16(Supplement), 10–17. Abstract reports concentration ranges 483–989 particles/m³ for Lake Sampaloc and 344–789 particles/m³ for Lake Yambo; urbanized Lake Sampaloc generally higher. Fibrous, colored, small (<2 mm) particles prominent. Publication and abstract checked; concentration ranges transcribed from abstract, full table verification pending. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-batstate-coastal-matrices-2025',title:'Assessing Microplastic Contamination in Typical Coastal Waters: Evidence from Sediments, Surface Water, and Fish',author:'Valerie Anne B. Adora; Erica Rei V. Cabrera; Gillian B. Marin; Jayvee Ablaña Saco (2025)',location:'Typical coastal waters in the Philippines; exact sampling site details require full article review',plastic:'Fragments reported as most frequent; foam also observed; pellets absent in the examined samples',abundance:'452 (sediment); 321 (fish); 98 (surface water)',abundanceUnit:'counted particles (matrix-specific sample totals; not concentrations)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://ojs.batstate-u.edu.ph/index.php/IRJIEST/article/view/192',notes:'Research paper published 7 July 2025 in International Research Journal on Innovations in Engineering, Science and Technology, 10(1). Abstract reports 452 MPs in sediment, 321 in fish, and 98 in surface water; these are matrix totals and must not be treated as normalized concentrations or pooled into a concentration field. Site-specific details and methods need full-paper review. Publication and abstract checked; numerical counts are abstract-reported and pending table-level verification. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-alubijid-estuary-matrices-2026',title:'Microplastics in Different Coastal Environmental Matrices and Potential Ecological Risks',author:'Author list pending source extraction (2026)',location:'Alubijid estuary, Misamis Oriental, Philippines',plastic:'Beach, mangrove, seagrass-bed, estuary-bed sediments and sea-surface water matrices; polymer and morphology findings require full-text review',abundance:'',abundanceUnit:'',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://www.mdpi.com/2673-8929/5/3/132',notes:'Recent 2026 research source. Study site and matrix sampling are confirmed from available source; it sampled beach sediment (2 sites), mangrove sediment (2 sites), seagrass sediment (1), sea-surface water, and estuary bed. Numerical abundance deliberately not entered pending full-text extraction. Publication details and sampling-matrix summary checked; complete authors and numeric values require verification. Bacterial colonization: NOT REPORTED in reviewed summary.',verified:true,dataVerified:false},
+ {id:'ph-lit-iligan-mesoplastics-2024',title:'First Documented Evidence of Mesoplastic Pollution in the Philippines: The Case of the Sandy Beaches in Iligan City',author:'Hernando P. Bacosa; Zy D. Perpetua; Jemwel B. Aron; John Christian S. Bondaug; Vincent T. Cui; John Earl Imperial; Caryl Mae M. Monera; Jay-ar Villariaz; Aiza D. Gabriel; Andres Philip Mayol; Ruei-Feng Shiu (2024)',location:'Sandy beaches of Iligan City, Mindanao, Philippines',plastic:'Mesoplastics (5–25 mm; outside microplastic size definition); fragments predominant',abundance:'26.35 ± 2.40',abundanceUnit:'items/m² (mesoplastics; supplementary size category, not microplastic dataset)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'https://doi.org/10.1016/j.rsma.2024.103574',notes:'2024 primary research. Reports mean mesoplastic density 26.35 ± 2.40 items/m²; fragments 66.9%, white/transparent 31.1%; higher abundance near city. Mesoplastics are 5–25 mm, so this is supplementary context and must not be merged into microplastic abundance statistics. Publication and abstract checked; numeric values abstract-level. Bacterial colonization: NOT REPORTED.',verified:true,dataVerified:false},
+ {id:'ph-lit-laguna-lake-surfacewater-2022',title:'Microplastics in Surface Waters of Laguna de Bay, Philippines (Arcadio et al.)',author:'C. G. L. A. Arcadio et al. (2022; citation year differs across sources)',location:'Surface waters of Laguna de Bay, Philippines',plastic:'Reported microplastics in surface water; characterization requires original publication review',abundance:'14.29',abundanceUnit:'particles/m³ (mean cited in secondary literature; primary source verification pending)',density:'',densityUnit:'',total:'',colonized:'',notColonized:'',source:'',notes:'This record is a research lead based on later literature citing Arcadio et al. as reporting a mean surface-water density near 14.29 particles/m³ in Laguna de Bay. Exact primary citation, year, DOI/URL, and numerical value require verification from the original paper; source classified SECONDARY SOURCE / NEEDS PRIMARY FULL-TEXT VERIFICATION. Not yet suitable for quantitative analysis.',verified:false,dataVerified:false},
+
+ {"id": "ph-lit-molawin-watershed-sediment-2021", "title": "Occurrence and Polymer Types of Microplastics from Surface Sediments of Molawin Watershed of the Makiling Forest Reserve, Los Baños, Laguna, Philippines", "author": "Jomel S. Limbago; Marion Michael A. Bacabac; Dawn Rosarie M. Fajardo; Camille Rose T. Mueda; Arselene U. Bitara; Karla Louise P. Ceguerra; Maria Riza C. Lopez; Gabrielle Ann V. Posa; Hildie Maria E. Nacorda (2021)", "location": "Molawin watershed, Makiling Forest Reserve, Los Baños, Laguna, Philippines", "plastic": "Microplastics in surface sediments; polymer types reported in the study", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.32526/ennrj/19/2020114", "notes": "Primary research paper, Environment and Natural Resources Journal 19(1), 2021. Publication metadata and abstract/source listing checked. Surface sediment study; exact numeric abundance and polymer details not transcribed pending full-text extraction. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false},
+ {"id": "ph-lit-tanon-strait-rabbitfish-2021", "title": "Low microplastic abundance in Siganus spp. from the Tañon Strait, Central Philippines", "author": "Maria Kristina O. Paler; Christian Leistenschneider; Victor Migo; Patricia Burkhardt-Holm (2021)", "location": "Tañon Strait, Central Philippines", "plastic": "Microplastics in Siganus spp. rabbitfish", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.1016/j.envpol.2021.117166", "notes": "2021 primary article in Environmental Pollution. Publication and DOI checked through research listing; exact fish-level numerical results not entered pending full-text/table extraction. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false},
+ {"id": "ph-lit-whaleshark-feces-water-2021", "title": "Microplastics in fecal samples of whale sharks (Rhincodon typus) and from surface water in the Philippines", "author": "M. M. H. Yong; Christian Leistenschneider; J. A. Miranda; M. K. Paler; C. Legaspi; E. Germanov; G. Araujo; P. Burkhardt-Holm; G. Erni-Cassola (2021)", "location": "Philippine whale shark and surface-water sampling locations; specific site details to verify from full text", "plastic": "Microplastics in whale shark fecal samples and surface water", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.1186/s43591-021-00017-9", "notes": "Primary research article, Microplastics and Nanoplastics 1 (2021), article 17. Publication metadata and DOI checked. No numerical abundance entered pending full-text data extraction; verify specific sampling locations before mapping. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false},
+ {"id": "ph-lit-cebu-island-commercial-fish-2020", "title": "Abundance and Characteristics of Microplastics in Commercially Sold Fishes from Cebu Island, Philippines", "author": "B. S. F. Abiñon; B. S. Camporedondo; E. M. B. Mercadal; K. M. R. Olegario; E. M. H. Palapar; C. W. R. Ypil; A. E. Tambuli; C. A. L. M. Lomboy; J. J. C. Garces (2020)", "location": "Cebu Island, Philippines; commercially sold fish", "plastic": "Microplastics in commercially sold fishes; characterization in source", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.22034/ijab.v8i6.874", "notes": "2020 research article, International Journal of Aquatic Biology 8(6), 424–433. Publication/DOI checked via literature index. Numerical abundance and complete methods require full article extraction; avoid duplicating fish datasets from other Cebu studies. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false},
+ {"id": "ph-lit-eastern-visayas-fish-environs-2021", "title": "Microplastics in Some Fish Species and Their Environs in Eastern Visayas, Philippines", "author": "Jerome Benedict P. Cabansag; Roselle B. Olimberio; Zaivy Mae T. Villanobos (2021)", "location": "Eastern Visayas, Philippines; freshwater and marine fish and surrounding waters", "plastic": "Fish gut microplastics and surrounding environmental water", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.1016/j.marpolbul.2021.112312", "notes": "2021 primary research, Marine Pollution Bulletin 167, 112312. Publisher/PubMed metadata and abstract checked. Abstract describes comparisons by feeding guild and freshwater/marine contexts; exact counts/concentrations not entered pending full-text verification. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false},
+ {"id": "ph-lit-perna-venerupis-2023", "title": "Microplastics in Perna viridis and Venerupis species: Assessment and Impacts of Plastic Pollution", "author": "A. J. Yu; L. G. Yap-Dejeto; R. B. Parilla; N. B. Elizaga (2023)", "location": "Philippines; Perna viridis and Venerupis spp. bivalves; sampling-site details require article verification", "plastic": "Microplastics in green mussels and Venerupis bivalves", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.1007/s13762-023-04982-x", "notes": "Research article listed as 2023 publication in International Journal of Environmental Science and Technology (issue 2024). DOI and citation listing checked; sampling details and numerical results need full-text verification. Do not merge with separate Laguna/Batangas market bivalve record. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false},
+ {"id": "ph-lit-southern-estuary-bivalves-2022", "title": "Microplastic in Sediments and Ingestion Rates in Three Edible Bivalve Mollusc Species in a Southern Philippine Estuary", "author": "P. S. P. Bonifacio; E. B. Metillo; E. F. Romano (2022)", "location": "Southern Philippine estuary; sediment and three edible bivalve species (exact estuary site needs full-text confirmation)", "plastic": "Sediment microplastics and ingestion in edible bivalves", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.1007/s11270-022-05926-w", "notes": "2022 primary study in Water, Air, & Soil Pollution 233, 455. Publication metadata and DOI checked. Numeric sediment abundance and ingestion rates are not transcribed pending full-text verification; confirm exact estuary and species names from the paper. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false},
+ {"id": "ph-lit-anilao-coastal-sediments-2020", "title": "Microplastic Occurrence in the Coastal Sediments of Selected Barangays of Anilao, Iloilo, Philippines", "author": "D. A. B. Colacion; E. M. M. San Diego; J. R. P. Secondes; Z. L. Oberio (2020; details require source verification)", "location": "Selected barangays, Anilao, Iloilo, Philippines", "plastic": "Microplastics in coastal sediments", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "", "notes": "Literature lead cited in a Philippine microplastics publication list. Title, author/year citation and study location are available from the secondary listing only; primary publication, DOI, methods, and numeric abundance not verified. Classified SECONDARY SOURCE / NEEDS PRIMARY SOURCE VERIFICATION. Not eligible for quantitative analysis until verified.", "verified": false, "dataVerified": false},
+ {"id": "ph-lit-balayan-fish-paste-2020", "title": "Volatile Chemical Profiling and Microplastic Inspection of Fish Pastes from Balayan, Batangas, Philippines", "author": "B. C. S. Lira; A. C. Cresencia; M. A. Tavera; J. I. Janairo (2020)", "location": "Fish paste products from Balayan, Batangas, Philippines", "plastic": "Microplastic inspection in fish paste; food-product matrix", "abundance": "", "abundanceUnit": "", "density": "", "densityUnit": "", "total": "", "colonized": "", "notColonized": "", "source": "https://doi.org/10.33997/j.afs.2020.33.3.002", "notes": "2020 research article in Asian Fisheries Science 33(3). Publication metadata and DOI checked from literature listing. Microplastic numeric results, sample details and exact methods need full article extraction. Food-product matrix; keep distinct from fish tissue studies. Bacterial colonization: NOT REPORTED.", "verified": true, "dataVerified": false}
+];
+try{const saved=localStorage.getItem(KEY);let migrated=null;if(!saved){for(const oldKey of PREVIOUS_KEYS){const old=localStorage.getItem(oldKey);if(old){migrated=old;break}}}studies=JSON.parse(saved||migrated||'[]');if(!saved&&migrated!==null)localStorage.setItem(KEY,JSON.stringify(studies));}catch(e){studies=[]}
+// Add starter sources once per DOI/source; preserve all existing user records.
+let starterAdded=0;
+[...PHILIPPINE_STARTER_RECORDS,...PHILIPPINE_CONFIRMED_RECORDS].forEach(seed=>{const norm=u=>(u||'').replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/+$/,'').toLowerCase();const existing=studies.find(x=>norm(x.source)===norm(seed.source)||((x.title||'').trim().toLowerCase()===(seed.title||'').trim().toLowerCase()));if(!existing){studies.push({...seed});starterAdded++;}else if(seed.verified){existing.verified=true;if(!existing.source||existing.source==='https://philjournalsci.dost.gov.ph/')existing.source=seed.source;if(seed.author&&!/^authors? (listed|details pending|list: verify)/i.test(seed.author)&&/^authors? (listed|details pending|list: verify)/i.test(existing.author||''))existing.author=seed.author;existing.notes=seed.notes;}});
+// Deduplicate built-in and locally saved records by DOI/source first, then normalized title.
+// Merge rather than discard so locally entered measurements, notes, and coordinates survive.
+function canonicalTitle(t){return (t||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim()}
+function canonicalDOI(s){let u=normalizeSource(s);u=u.replace(/^doi\s*:\s*/,'');return u.includes('10.')?u:''}
+function mergeStudyRecords(a,b){const out={...a};for(const [k,v] of Object.entries(b)){if((out[k]===undefined||out[k]===null||out[k]==='')&&v!==undefined&&v!==null&&v!=='')out[k]=v;}if(b.verified&&!a.verified){for(const k of ['author','source','notes'])if(b[k])out[k]=b[k];}out.verified=!!(a.verified||b.verified);out.dataVerified=!!(a.dataVerified||b.dataVerified);if((!out.source||out.source==='https://philjournalsci.dost.gov.ph/')&&b.source)out.source=b.source;return out}
+const uniqueStudies=[];for(const rec of studies){const doi=canonicalDOI(rec),title=canonicalTitle(rec.title),idx=uniqueStudies.findIndex(x=>(title&&canonicalTitle(x.title)===title)||(doi&&canonicalDOI(x)===doi));if(idx>=0)uniqueStudies[idx]=mergeStudyRecords(uniqueStudies[idx],rec);else uniqueStudies.push({...rec});}studies=uniqueStudies;
+try{localStorage.setItem(KEY,JSON.stringify(studies));}catch(e){/* Keep the deduplicated records in memory if storage is unavailable. */}
+const $=id=>document.getElementById(id);
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(studies));renderAll()}catch(e){alert('Unable to save in this browser storage. Export a CSV backup and check available storage.')}}
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+  if(id==='evidence')renderEvidence();
+  if(id==='map')requestAnimationFrame(()=>{renderResearchMap();setTimeout(()=>{if(researchMap){researchMap.invalidateSize({pan:false});if(!researchMap._microplastHasFit){researchMap.setView([12.5,122.5],5);researchMap._microplastHasFit=true;}}},120);});
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pct(s){return s.total>0&&Number.isInteger(+s.total)&&Number.isInteger(+s.colonized)&&s.colonized>=0&&s.colonized<=s.total?100*s.colonized/s.total:null}
+function eligible(s){return pct(s)!==null}
+
+function normalizeSource(s){return (s.source||'').trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/^doi\.org\//,'').replace(/\/+$/,'')}
+function duplicateOf(s){let k=normalizeSource(s);return k?studies.find(x=>x.id!==s.id&&normalizeSource(x)===k):null}
+function audit(s){let a=[];if(!s.title||!s.author)a.push('Missing title/author');if(s.author&&/(author details pending|authors? listed in (publisher|journal) record|verify complete author list|author list pending)/i.test(s.author))a.push('Author details incomplete / placeholder');if(s.dataVerified&&!s.verified)a.push('Numerical data marked verified while source record is unverified');if(!s.source)a.push('No DOI or source link');if(duplicateOf(s))a.push('Possible duplicate DOI/source');if((s.abundance!==''&&!s.abundanceUnit)||(s.density!==''&&!s.densityUnit))a.push('Missing measurement unit');if(s.total!==''||s.colonized!==''){if(!eligible(s))a.push('Invalid/incomplete particle counts')}if(s.notColonized!==''&&s.total!==''&&Number(s.colonized)+Number(s.notColonized)!==Number(s.total))a.push('Counts do not add to total');if(!s.plastic)a.push('Plastic type not recorded');return a}
+function renderAll(){renderDashboard();renderLibrary();renderAnalytics();renderCompare();renderPresentation();renderV11Charts();if($('map')&&$('map').classList.contains('active'))renderResearchMap();renderScientificAnalysis()}
+function renderDashboard(){
+ const total=studies.length,sourceVerified=studies.filter(s=>s.verified).length,dataVerified=studies.filter(s=>s.dataVerified).length,ready=studies.filter(eligible).length,issues=studies.reduce((n,s)=>n+audit(s).length,0);
+ $('sStudies').textContent=total;$('sEligible').textContent=ready;$('sUnverified').textContent=total-sourceVerified;$('sIssues').textContent=issues;
+ const sp=total?Math.round(sourceVerified/total*100):0,dp=total?Math.round(dataVerified/total*100):0;
+ $('dashSourcePercent').textContent=sp+'%';$('dashDataPercent').textContent=dp+'%';$('dashSourceBar').style.width=sp+'%';$('dashDataBar').style.width=dp+'%';
+ $('dashSummary').innerHTML=total?`<div class="dash-summary-item"><strong>${ready}</strong><span>Count-ready records</span></div><div class="dash-summary-item"><strong>${sourceVerified}</strong><span>Source verified</span></div><div class="dash-summary-item"><strong>${dataVerified}</strong><span>Numerical data verified</span></div>`:'<p class="empty">No records saved yet. Add studies from the Data Entry section to begin building your collection.</p>';
+ renderQualityReview();
+}
+function renderQualityReview(){const flagged=studies.map(s=>({s,issues:audit(s)})).filter(x=>x.issues.length);$('qualityReview').innerHTML=flagged.length?flagged.slice(0,30).map(x=>`<div class="map-item"><b>${esc(x.s.title||'Untitled record')}</b><div class="muted">${esc(x.s.author||'Author not recorded')}</div><p>${x.issues.map(esc).join(' · ')}</p><button class="btn small secondary" onclick="editStudy('${x.s.id}')">Review record</button></div>`).join(''):`<p>${studies.length?'No audit flags detected by the current checks.':'No records yet.'}</p>`;if(flagged.length>30)$('qualityReview').innerHTML+=`<p class="muted">Showing 30 of ${flagged.length} flagged records.</p>`}
+
+function renderLibrary(){let q=$('search').value.toLowerCase(),vf=$('verifyFilter').value;let list=studies.filter(s=>(!q||[s.title,s.author,s.location,s.plastic,s.notes].join(' ').toLowerCase().includes(q))&&(!vf||(vf==='verified'?s.verified:!s.verified)));$('studyRows').innerHTML=list.map(s=>`<tr><td><b>${esc(s.title)}</b><br><span class="muted">${esc(s.author)}</span></td><td>${esc(s.location||'—')}</td><td>${esc(s.plastic||'—')}</td><td>${eligible(s)?'Particle counts':(s.abundance!==''?'Abundance':(s.density!==''?'Density':'—'))}</td><td>${s.verified?'<span class="pill">Publication found</span>':'<span class="pill warn">Publication pending</span>'}<br>${s.dataVerified?'<span class="pill">Data checked</span>':'<span class="pill warn">Data pending</span>'}</td><td><button class="btn small secondary" onclick="viewStudy('${s.id}')">View</button> <button class="btn small secondary" onclick="editStudy('${s.id}')">Edit</button> <button class="btn small danger" onclick="deleteStudy('${s.id}')">Delete</button></td></tr>`).join('');$('emptyLibrary').style.display=list.length?'none':'block'}
+function renderAnalytics(){let n=studies.length||1;const metrics=[['Core',s=>s.title&&s.author],['Ab',s=>s.abundance!==''&&s.abundanceUnit],['Den',s=>s.density!==''&&s.densityUnit],['Counts',eligible]];metrics.forEach(([k,f])=>{let v=Math.round(studies.filter(f).length/n*100);$('a'+k).textContent=v+'%';$('b'+k).style.width=v+'%'});let f=[['Abundance',s=>s.abundance!==''&&s.abundanceUnit],['Bacterial density',s=>s.density!==''&&s.densityUnit],['Particle counts',eligible],['Source verified',s=>s.verified]];$('focusStats').innerHTML=f.map(([name,fn])=>`<p>${name}: <b>${studies.filter(fn).length}</b></p>`).join('')||'No data';let valid=studies.filter(eligible);$('probStats').innerHTML=valid.length?valid.map(s=>`<p>${esc(s.author)}: <b>${pct(s).toFixed(1)}%</b></p>`).join(''):'<p class="muted">No records contain both valid colonized-particle and total-particle counts.</p>';let types={};studies.forEach(s=>{let t=s.plastic||'Not recorded';types[t]=(types[t]||0)+1});$('plasticStats').innerHTML=Object.entries(types).map(([t,c])=>`<p>${esc(t)}: <b>${c}</b></p><div class="bar"><span style="width:${Math.round(c/studies.length*100||0)}%"></span></div>`).join('')||'<p class="muted">No data yet.</p>';renderPresentation()}
+function renderCompare(){$('compareRows').innerHTML=studies.map(s=>`<tr><td>${esc(s.author)}</td><td>${esc(s.plastic||'—')}</td><td>${s.abundance!==''?esc(s.abundance)+' '+esc(s.abundanceUnit):'—'}</td><td>${s.density!==''?esc(s.density)+' '+esc(s.densityUnit):'—'}</td><td>${eligible(s)?pct(s).toFixed(2)+'%':'Not available'}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">No studies to compare.</td></tr>'}
+function resetForm(){$('studyForm').reset();$('editId').value='';$('formTitle').textContent='Add a study record'}
+function saveStudy(e){e.preventDefault();let tempSource=$('source').value.trim().toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/^doi\.org\//,'').replace(/\/+$/,'');let possible=studies.find(x=>x.id!==$('editId').value&&normalizeSource(x)===tempSource&&tempSource);if(possible&&!confirm('Possible duplicate DOI/source found for '+possible.author+'. Save this record anyway?'))return;let total=$('total').value,colonized=$('colonized').value,notc=$('notColonized').value;let s={id:$('editId').value||String(Date.now()),title:$('title').value.trim(),author:$('author').value.trim(),location:$('location').value.trim(),latitude:$('latitude').value,longitude:$('longitude').value,locationPrecision:$('locationPrecision').value,plastic:$('plastic').value.trim(),abundance:$('abundance').value,abundanceUnit:$('abundanceUnit').value.trim(),density:$('density').value,densityUnit:$('densityUnit').value.trim(),total,colonized,notColonized,source:$('source').value.trim(),notes:$('notes').value.trim(),verified:$('verified').checked,dataVerified:$('dataVerified').checked};if((s.latitude!=='' && (!Number.isFinite(Number(s.latitude)) || Number(s.latitude)<-90 || Number(s.latitude)>90)) ||
+ (s.longitude!=='' && (!Number.isFinite(Number(s.longitude)) || Number(s.longitude)<-180 || Number(s.longitude)>180)) ||
+ ((s.latitude==='') !== (s.longitude===''))){
+ alert('Enter both latitude and longitude using valid coordinate ranges, or leave both blank.');return;
+ }
+if(total!==''&&colonized!==''&&(Number(colonized)>Number(total)||Number(total)<=0)){alert('Check the particle counts: colonized particles cannot exceed the total, and total must be greater than zero.');return}if(notc!==''&&total!==''&&colonized!==''&&Number(notc)+Number(colonized)!==Number(total)){if(!confirm('Colonized + not-colonized counts do not equal the total. Save this record anyway for later review?'))return}let i=studies.findIndex(x=>x.id===s.id);if(i>=0)studies[i]=s;else studies.unshift(s);resetForm();persist();showPage('library')}
+function editStudy(id){let s=studies.find(x=>x.id===id);if(!s)return;const map={editId:'id',title:'title',author:'author',location:'location',latitude:'latitude',longitude:'longitude',locationPrecision:'locationPrecision',plastic:'plastic',abundance:'abundance',abundanceUnit:'abundanceUnit',density:'density',densityUnit:'densityUnit',total:'total',colonized:'colonized',notColonized:'notColonized',source:'source',notes:'notes'};Object.entries(map).forEach(([field,key])=>$(field).value=s[key]??'');$('verified').checked=!!s.verified;$('dataVerified').checked=!!s.dataVerified;$('formTitle').textContent='Edit study record';showPage('entry')}
+function deleteStudy(id){if(confirm('Delete this study record?')){studies=studies.filter(s=>s.id!==id);persist()}}
+function calculate(){let c=Number($('calcC').value),t=Number($('calcT').value);if(!$('calcC').value||!$('calcT').value||!Number.isInteger(c)||!Number.isInteger(t)||t<=0||c<0||c>t){$('calcResult').innerHTML='<span class="pill bad">Invalid input</span><p>Enter whole-number counts with total greater than zero and colonized count between zero and total.</p>';return}let p=c/t;$('calcResult').innerHTML=`<div class="muted">Calculated event probability</div><div class="big">${p.toFixed(4)} = ${(p*100).toFixed(2)}%</div><div>${c} colonized particles out of ${t} examined particles.</div>`}
+function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+const fields=['title','author','location','latitude','longitude','locationPrecision','plastic','abundance','abundanceUnit','density','densityUnit','total','colonized','notColonized','source','notes','verified','dataVerified'];
+function exportCSV(){let rows=[fields.join(','),...studies.map(s=>fields.map(k=>csvCell(s[k])).join(','))].join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows],{type:'text/csv'}));a.download='microplast-study-library-v31.csv';a.click();URL.revokeObjectURL(a.href)}
+function parseCSV(text){let rows=[],row=[],v='',q=false;for(let i=0;i<text.length;i++){let c=text[i];if(q&&c==='"'&&text[i+1]==='"'){v+='"';i++}else if(c==='"')q=!q;else if(c===','&&!q){row.push(v);v=''}else if((c==='\n'||c==='\r')&&!q){if(c==='\r'&&text[i+1]==='\n')i++;row.push(v);if(row.some(x=>x!==''))rows.push(row);row=[];v=''}else v+=c}if(q)throw new Error('Malformed CSV: unterminated quoted field');row.push(v);if(row.some(x=>x!==''))rows.push(row);return rows}
+function importCSV(ev){let file=ev.target.files[0];if(!file)return;let reader=new FileReader();reader.onload=()=>{try{let rows=parseCSV(reader.result),head=(rows.shift()||[]).map(x=>x.trim());let added=0,skipped=0;rows.forEach(r=>{let s={id:String(Date.now()+Math.random()),verified:false};head.forEach((h,i)=>{if(fields.includes(h))s[h]=r[i]??''});if(s.title&&s.author){s.verified=String(s.verified).toLowerCase()==='true';s.dataVerified=String(s.dataVerified).toLowerCase()==='true';let norm=normalizeSource(s),titleKey=canonicalTitle(s.title);let duplicate=studies.some(x=>(norm&&normalizeSource(x)===norm)||(titleKey&&canonicalTitle(x.title)===titleKey));if(duplicate){skipped++;return}if(s.latitude!==''&&(!Number.isFinite(Number(s.latitude))||Number(s.latitude)<-90||Number(s.latitude)>90)){skipped++;return}if(s.longitude!==''&&(!Number.isFinite(Number(s.longitude))||Number(s.longitude)<-180||Number(s.longitude)>180)){skipped++;return}studies.push(s);added++}else skipped++});persist();alert(`Imported ${added} valid row(s). ${skipped} row(s) skipped (invalid or duplicate source). Please audit and verify each record.`)}catch(err){alert('CSV import failed. Please check the file format.')}ev.target.value=''};reader.readAsText(file)}
+
+function drawBars(id,labels,values){
+ const el=$(id);if(!el)return;
+ if(!labels.length){el.innerHTML='<p class="muted">No data available yet.</p>';return}
+ const max=Math.max(1,...values),height=labels.length*38+10;
+ const shapes=labels.map((label,i)=>{let y=i*38+3,w=220*values[i]/max;return `<text x="0" y="${y+15}" font-size="12" fill="#526b65">${esc(label).slice(0,20)}</text><rect x="145" y="${y}" width="${w}" height="21" rx="5" fill="#26947b"/><text x="${151+w}" y="${y+15}" font-size="12" fill="#18312f">${values[i]}</text>`}).join('');
+ el.innerHTML=`<svg viewBox="0 0 410 ${height}" role="img" aria-label="Bar chart">${shapes}</svg>`;
+}
+function renderV11Charts(){
+ let types={};studies.forEach(s=>{let k=s.plastic||'Not recorded';types[k]=(types[k]||0)+1});
+ drawBars('plasticChart',Object.keys(types),Object.values(types));
+ drawBars('measurementChart',['Abundance + unit','Density + unit','Particle counts','Verified source'],[
+ studies.filter(s=>s.abundance!==''&&s.abundanceUnit).length,
+ studies.filter(s=>s.density!==''&&s.densityUnit).length,
+ studies.filter(eligible).length,studies.filter(s=>s.verified).length]);
+}
+function printResearchReport(){
+ $('printSummary').innerHTML=`<p><b>Total studies:</b> ${studies.length} | <b>Verified:</b> ${studies.filter(s=>s.verified).length} | <b>Valid particle-count records:</b> ${studies.filter(eligible).length}</p><p>Abundance (particles/L), bacterial density (cells/mm²), and particle-level colonization proportion are distinct measures.</p>`;
+ $('printRows').innerHTML=studies.map(s=>`<tr><td>${esc(s.title)}<br>${esc(s.author)}</td><td>${esc(s.location||'—')}</td><td>${esc(s.plastic||'—')}</td><td>${esc(s.abundance||'—')} ${esc(s.abundanceUnit||'')}</td><td>${esc(s.density||'—')} ${esc(s.densityUnit||'')}</td><td>${eligible(s)?pct(s).toFixed(2)+'%':'Not available'}</td><td>${esc(s.source||'—')}</td></tr>`).join('');
+ $('printAudit').innerHTML=studies.map(s=>`<p><b>${esc(s.author)}:</b> ${esc(audit(s).join('; ')||'No current audit flags')}</p>`).join('')||'<p>No records.</p>';
+ window.print();
+}
+const v11Steps=[
+ ['Purpose','This prototype organizes published studies about microplastic abundance and bacterial colonization. It does not automatically verify scientific conclusions.','dashboard'],
+ ['Study Library','Search and filter the studies saved in the browser. Open a study to review its entered information.','library'],
+ ['Data Entry','Enter values exactly as reported in the original paper. Leave unavailable measurements blank.','entry'],
+ ['Analytics','Charts summarize entered records. Do not combine particles/L, cells/mm², and particle-level colonization proportion.','analytics'],
+ ['Calculator','P(C) equals colonized particles divided by total particles examined. Use it only when both counts are reported.','calculator']
+];
+let v11Step=0;
+function startWalkthrough(){v11Step=0;showWalkStep();$('walkOverlay').style.display='flex'}
+function showWalkStep(){let s=v11Steps[v11Step];$('walkCount').textContent=`STEP ${v11Step+1} OF ${v11Steps.length}`;$('walkTitle').textContent=s[0];$('walkText').textContent=s[1];$('walkBack').disabled=v11Step===0;$('walkNext').textContent=v11Step===v11Steps.length-1?'Finish':'Next';showPage(s[2])}
+function walkMove(d){if(v11Step===v11Steps.length-1&&d>0){endWalkthrough();return}v11Step=Math.max(0,Math.min(v11Steps.length-1,v11Step+d));showWalkStep()}
+function endWalkthrough(){$('walkOverlay').style.display='none'}
+
+
+
+function renderScientificAnalysis(){
+ if(!$('scEligible'))return;
+ const valid=studies.filter(eligible),ps=valid.map(pct).sort((a,b)=>a-b),avg=ps.length?ps.reduce((a,b)=>a+b,0)/ps.length:null,med=ps.length?(ps.length%2?ps[(ps.length-1)/2]:(ps[ps.length/2-1]+ps[ps.length/2])/2):null;
+ $('scEligible').textContent=valid.length;$('scAvg').textContent=avg===null?'—':avg.toFixed(1)+'%';$('scMedian').textContent=med===null?'—':med.toFixed(1)+'%';$('scAbundance').textContent=studies.filter(s=>s.abundance!==''&&s.abundanceUnit).length;
+ let byPlastic={};valid.forEach(s=>{let k=s.plastic||'Not recorded';(byPlastic[k]??=[]).push(pct(s))});
+ $('scPlastic').innerHTML=Object.entries(byPlastic).map(([k,a])=>{let m=a.reduce((x,y)=>x+y,0)/a.length;return `<div class="heatcell"><b>${esc(k)}</b><div>${a.length} study record(s) · average ${m.toFixed(1)}%</div><div class="bar"><span style="width:${m}%"></span></div></div>`}).join('')||'<p class="muted">No eligible count records.</p>';
+ let units={};studies.filter(s=>s.abundance!==''&&s.abundanceUnit).forEach(s=>(units[s.abundanceUnit]??=[]).push(Number(s.abundance)));$('scUnits').innerHTML=Object.entries(units).map(([u,a])=>{let mean=a.reduce((x,y)=>x+y,0)/a.length;return `<p><b>${esc(u)}</b> · ${a.length} record(s) · mean ${mean.toPrecision(4)}</p>`}).join('')||'<p class="muted">No abundance data.</p>';
+ let select=$('scUnitFilter'),current=select.value,unitList=Object.keys(units);select.innerHTML='<option value="">Choose unit</option>'+unitList.map(u=>`<option value="${esc(u)}">${esc(u)}</option>`).join('');if(unitList.includes(current))select.value=current;
+ const chosen=select.value;if(!chosen){$('scScatter').innerHTML='<p class="muted">Choose an abundance unit to plot records with abundance and valid count data.</p>';$('scCorr').textContent='Choose a unit with records containing both abundance and valid colonization counts.';return}
+ const pairs=studies.filter(s=>s.abundance!==''&&s.abundanceUnit===chosen&&eligible(s)).map(s=>({x:Number(s.abundance),y:pct(s),label:s.author||s.title})).filter(p=>Number.isFinite(p.x));
+ if(!pairs.length){$('scScatter').innerHTML='<p class="muted">No records with both abundance in this unit and valid colonization counts.</p>';$('scCorr').textContent='No paired records available.';return}
+ const xs=pairs.map(p=>p.x),ys=pairs.map(p=>p.y),xmin=Math.min(...xs),xmax=Math.max(...xs),ymin=0,ymax=100,dx=xmax-xmin||1;const W=460,H=280,L=50,R=15,T=15,B=40;
+ const dots=pairs.map(p=>{let x=L+(p.x-xmin)/dx*(W-L-R),y=T+(100-p.y)/100*(H-T-B);return `<circle class="sc-point" cx="${x}" cy="${y}" r="6"><title>${esc(p.label)}: ${p.x} ${esc(chosen)}, ${p.y.toFixed(1)}%</title></circle>`}).join('');
+ $('scScatter').innerHTML=`<svg class="scatter-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Scatter plot of abundance versus colonization proportion"><line x1="${L}" y1="${T}" x2="${L}" y2="${H-B}" stroke="#829994"/><line x1="${L}" y1="${H-B}" x2="${W-R}" y2="${H-B}" stroke="#829994"/><text x="${L}" y="${H-12}" font-size="12">${xmin.toPrecision(3)}</text><text x="${W-R}" y="${H-12}" text-anchor="end" font-size="12">${xmax.toPrecision(3)}</text><text x="8" y="${T+5}" font-size="12">100%</text><text x="8" y="${H-B}" font-size="12">0%</text><text x="${W/2}" y="${H-2}" text-anchor="middle" font-size="12">Abundance (${esc(chosen)})</text>${dots}</svg>`;
+ let r=null;if(pairs.length>=3){let mx=xs.reduce((a,b)=>a+b,0)/xs.length,my=ys.reduce((a,b)=>a+b,0)/ys.length,numer=xs.reduce((sum,x,i)=>sum+(x-mx)*(ys[i]-my),0),denx=Math.sqrt(xs.reduce((sum,x)=>sum+(x-mx)**2,0)),deny=Math.sqrt(ys.reduce((sum,y)=>sum+(y-my)**2,0));if(denx&&deny)r=numer/(denx*deny)}
+ $('scCorr').innerHTML=`<b>${pairs.length} paired record(s)</b>${r===null?'<p>Correlation estimate unavailable (at least 3 pairs and variation in both variables are required).</p>':`<p>Pearson r = <b>${r.toFixed(3)}</b>. This is an exploratory measure of linear association, not evidence of causation.</p>`}`;
+}
+
+function renderPresentation(){if(!$('pStudies'))return;$('pStudies').textContent=studies.length;$('pVerified').textContent=studies.filter(s=>s.verified).length;$('pEligible').textContent=studies.filter(eligible).length;$('pIssues').textContent=studies.reduce((n,s)=>n+audit(s).length,0);$('pBars').innerHTML=studies.filter(eligible).map(s=>`<p><b>${esc(s.author)}</b> — ${pct(s).toFixed(1)}%<div class="bar"><span style="width:${pct(s)}%"></span></div></p>`).join('')||'<p class="muted">No eligible particle-count records yet.</p>'}
+function viewStudy(id){let s=studies.find(x=>x.id===id);if(!s)return;let panel=$('detailPanel');panel.style.display='block';panel.innerHTML=`<h3>${esc(s.title)}</h3><p><b>Author:</b> ${esc(s.author)}<br><b>Location:</b> ${esc(s.location||'Not recorded')}<br><b>Plastic:</b> ${esc(s.plastic||'Not recorded')}<br><b>Abundance:</b> ${s.abundance!==''?esc(s.abundance)+' '+esc(s.abundanceUnit):'Not reported'}<br><b>Bacterial density:</b> ${s.density!==''?esc(s.density)+' '+esc(s.densityUnit):'Not reported'}<br><b>Colonization:</b> ${eligible(s)?pct(s).toFixed(2)+'%':'Not available'}<br><b>Source:</b> ${esc(s.source||'Not recorded')}<br><b>Verification:</b> ${s.verified?'Checked':'Not checked'}</p><p>${esc(s.notes||'No notes')}</p><button class="btn small secondary" onclick="document.getElementById('detailPanel').style.display='none'">Close details</button>`}
+function generateReport(){printResearchReport()}
+const mapReferenceLocations=[
+ {id:'ref-baybay',name:'Baybay City, Leyte',region:'Visayas',lat:10.678,long:124.800,topic:'abundance',detail:'Approximate city reference for a published microplastic abundance study; not an exact sampling point.'},
+ {id:'ref-roxas',name:'Roxas, Palawan',region:'Luzon',lat:10.322,long:119.345,topic:'abundance',detail:'Approximate municipal reference for a published coastal surface-water microplastic study; not an exact sampling point.'},
+ {id:'ref-navotas',name:'Sitio Pulo, Navotas',region:'Luzon',lat:14.680,long:120.940,topic:'abundance',detail:'Approximate area reference for a published surface-water microplastics study; not an exact sampling point.'},
+ {id:'ref-bauan',name:'Aplaya, Bauan, Batangas',region:'Luzon',lat:13.790,long:120.980,topic:'abundance',detail:'Approximate barangay-area reference for a published coastal microplastics study; not an exact sampling point.'}
+];
+
+let researchMap=null,researchMapLayer=null,baseMapLayer=null,mapTileLoaded=0,mapTileErrors=0;
+const PH_MAP_CENTER=[12.5,122.5],PH_MAP_ZOOM=5;
+const mapProviders=[
+ {name:'OpenStreetMap Standard (HTTPS website)',url:'https://tile.openstreetmap.org/{z}/{x}/{y}.png',attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>',maxZoom:19},
+ {name:'Esri World Street Map (compatibility fallback)',url:'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',attribution:'Tiles &copy; <a href="https://www.esri.com/" target="_blank" rel="noopener">Esri</a> and its data contributors',maxZoom:19}
+];
+function hasMapAbundance(s){return s.abundance!==''&&!!s.abundanceUnit}
+function hasMapColonization(s){return eligible(s)||(s.density!==''&&!!s.densityUnit)}
+function isPhilippineCoordinate(lat,lng){return Number.isFinite(lat)&&Number.isFinite(lng)&&lat>=4.5&&lat<=21.5&&lng>=116&&lng<=127.5}
+function mapRegionForCoordinates(lat,lng){
+ if(lat>=9.2&&lat<=12.8&&lng>=122&&lng<=126.5)return 'Visayas';
+ if((lat<9.5&&lng>=121.5)||(lat<10.5&&lng>125.2))return 'Mindanao';
+ if(lat>=12||lng<121.2)return 'Luzon';
+ return '';
+}
+function mapStatus(message,isError=false){const el=$('mapStatus');if(el){el.textContent=message;el.classList.toggle('map-error',!!isError)}}
+function initResearchMap(){
+ const container=$('researchMap');if(!container||!$('map').classList.contains('active')||researchMap)return;
+ if(!window.L){mapStatus('Leaflet did not load. Check the connection or allow unpkg.com in this browser.',true);return}
+ try{
+  researchMap=L.map(container,{zoomControl:true,preferCanvas:true,scrollWheelZoom:true,touchZoom:true,doubleClickZoom:true,dragging:true,boxZoom:false,keyboard:true,tap:true,minZoom:3,maxZoom:18}).setView(PH_MAP_CENTER,PH_MAP_ZOOM);
+  researchMapLayer=L.layerGroup().addTo(researchMap);
+  // OSMF requires a valid Referer. Local content:// and file:// previews generally have no website origin.
+  startMapProvider(location.protocol==='https:'||location.protocol==='http:'?[0,1]:[1],0);
+ }catch(err){mapStatus('The interactive map could not initialize: '+(err.message||'unknown error'),true)}
+}
+function startMapProvider(candidates,position){
+ if(!researchMap)return;
+ if(position>=candidates.length){
+  if(baseMapLayer){try{researchMap.removeLayer(baseMapLayer)}catch(e){}baseMapLayer=null}
+  mapStatus('No live basemap tiles could be loaded. This indicates a provider, network, or WebView restriction—not a marker problem. Open the published HTTPS website in mobile Chrome. A local content:// preview may not send the Referer required by OpenStreetMap. Check that external HTTPS images are allowed.',true);return;
+ }
+ const provider=mapProviders[candidates[position]];
+ if(baseMapLayer){try{researchMap.removeLayer(baseMapLayer)}catch(e){}}
+ mapTileLoaded=0;mapTileErrors=0;mapStatus('Connecting to live basemap: '+provider.name+'…');
+ baseMapLayer=L.tileLayer(provider.url,{attribution:provider.attribution,maxZoom:provider.maxZoom,minZoom:2,tileSize:256,updateWhenIdle:true,updateWhenZooming:false,keepBuffer:2,crossOrigin:false,detectRetina:false}).addTo(researchMap);
+ baseMapLayer.on('tileload',()=>{mapTileLoaded++;mapStatus('Live map loaded: '+provider.name+'. Research markers are overlaid. '+mapTileLoaded+' tiles loaded.')});
+ baseMapLayer.on('tileerror',()=>{mapTileErrors++;if(mapTileLoaded===0)mapStatus('Tile requests to '+provider.name+' are failing ('+mapTileErrors+' errors). Checking fallback…',mapTileErrors>=3)});
+ baseMapLayer.once('load',()=>{
+  if(mapTileLoaded===0&&mapTileErrors>0){mapStatus(provider.name+' returned no usable tiles. Trying the next compatible provider…',true);startMapProvider(candidates,position+1)}
+  else if(mapTileLoaded>0)mapStatus('Live map loaded: '+provider.name+'. '+mapTileLoaded+' tiles loaded; '+mapTileErrors+' tile errors.')
+ });
+}
+function collectMapItems(){
+ const region=$('mapRegion').value,topic=$('mapTopic').value,kind=$('mapMarkerType').value;let items=[];
+ if(kind!=='records')mapReferenceLocations.forEach(p=>items.push({...p,lng:p.long,kind:'reference',precision:'approximate'}));
+ if(kind!=='reference')studies.forEach(s=>{
+  const lat=Number(s.latitude),lng=Number(s.longitude);
+  if(s.latitude!==''&&s.longitude!==''&&isPhilippineCoordinate(lat,lng))
+   items.push({id:'record-'+s.id,name:s.location||s.title,lat,lng,region:s.region||mapRegionForCoordinates(lat,lng),kind:'record',precision:s.locationPrecision==='exact'?'exact':'approximate',record:s,detail:(s.locationPrecision==='exact'?'Coordinates marked exact by the user; verify against the source':'User-entered approximate coordinates')+' · '+s.author});
+ });
+ return items.filter(x=>(!region||x.region===region)&&(!topic||(x.kind==='reference'?topic==='abundance':topic==='abundance'?hasMapAbundance(x.record):topic==='colonization'?hasMapColonization(x.record):(hasMapAbundance(x.record)&&hasMapColonization(x.record)))));
+}
+function renderResearchMap(){
+ const container=$('researchMap');if(!container||!$('map').classList.contains('active'))return;
+ if(!researchMap)initResearchMap();
+ const items=collectMapItems();
+ $('mapLocationList').innerHTML=items.map(x=>{
+  const precision=x.kind==='reference'?'Approximate published-study reference':(x.precision==='exact'?'User-marked exact coordinates (check source)':'User-entered approximate coordinates');
+  return `<div class="map-item"><b>${esc(x.name)}</b><div class="muted">${esc(precision)}</div><p class="muted">${esc(x.detail)}</p><button class="btn small secondary" onclick="focusMapPoint(${x.lat},${x.lng},'${esc(x.id)}')">Show on map</button></div>`;
+ }).join('')||'<p class="muted">No locations match the selected filters.</p>';
+ if(!researchMap||!researchMapLayer)return;
+ researchMapLayer.clearLayers();const bounds=[];
+ items.forEach(x=>{
+  const color=x.kind==='reference'?'#167a66':x.precision==='exact'?'#2867b2':'#c17b24';
+  const marker=L.circleMarker([x.lat,x.lng],{radius:9,color:'#fff',weight:2,fillColor:color,fillOpacity:.96});
+  let popup='<b>'+esc(x.name)+'</b><br>'+esc(x.detail);
+  if(x.kind==='record'){
+   const r=x.record;
+   popup+='<br><b>Location precision:</b> '+(x.precision==='exact'?'User-marked exact (source check required)':'Approximate / user-entered')+
+    '<br><b>Study:</b> '+esc(r.author)+'<br><b>Plastic:</b> '+esc(r.plastic||'Not reported')+
+    '<br><b>Abundance:</b> '+(hasMapAbundance(r)?esc(r.abundance)+' '+esc(r.abundanceUnit):'Not reported')+
+    '<br><b>Bacterial density:</b> '+(r.density!==''?esc(r.density)+' '+esc(r.densityUnit):'Not reported')+
+    '<br><b>Particle-level colonization:</b> '+(eligible(r)?pct(r).toFixed(2)+'%':'Not available');
+  }else popup+='<br><b>APPROXIMATE REFERENCE — NOT AN EXACT SAMPLING SITE</b>';
+  marker.bindPopup(popup).addTo(researchMapLayer);bounds.push([x.lat,x.lng]);
+ });
+ if(items.length===1)researchMap.setView(bounds[0],8);else if(items.length>1)researchMap.fitBounds(bounds,{padding:[28,28],maxZoom:7});else researchMap.setView(PH_MAP_CENTER,PH_MAP_ZOOM);
+ setTimeout(()=>researchMap&&researchMap.invalidateSize({pan:false}),100);
+ const outside=studies.filter(s=>s.latitude!==''&&s.longitude!==''&&!isPhilippineCoordinate(Number(s.latitude),Number(s.longitude))).length;
+ mapStatus('Showing '+items.length+' filtered Philippine locations: '+items.filter(x=>x.kind==='reference').length+' approximate literature references and '+items.filter(x=>x.kind==='record').length+' saved records. '+(outside?outside+' saved record(s) have coordinates outside the Philippine map extent and are not plotted.':''));
+}
+function resetMapView(){if(!researchMap)return;researchMap.setView(PH_MAP_CENTER,PH_MAP_ZOOM);setTimeout(()=>researchMap&&researchMap.invalidateSize({pan:false}),100)}
+function focusMapPoint(lat,lng,id){
+ lat=Number(lat);lng=Number(lng);if(!researchMap||!isPhilippineCoordinate(lat,lng))return;
+ researchMap.setView([lat,lng],10);
+ if(researchMapLayer)researchMapLayer.eachLayer(layer=>{const p=layer.getLatLng();if(Math.abs(p.lat-lat)<.00001&&Math.abs(p.lng-lng)<.00001)layer.openPopup()});
+}
+window.addEventListener('resize',()=>{if(researchMap&&$('map').classList.contains('active'))setTimeout(()=>researchMap&&researchMap.invalidateSize({pan:false}),120)});
+window.addEventListener('orientationchange',()=>{if(researchMap)setTimeout(()=>researchMap&&researchMap.invalidateSize({pan:false}),250)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&researchMap&&$('map').classList.contains('active'))setTimeout(()=>researchMap&&researchMap.invalidateSize({pan:false}),150)});
+
+
+
+renderAll();renderV11Charts();
+
+// V19 Sample Tracking & Evidence
+const V17_SAMPLE_KEY='microplast_v17_samples';
+const V17_EVENT_KEY='microplast_v17_events';
+let v17Samples=JSON.parse(localStorage.getItem(V17_SAMPLE_KEY)||'[]');
+let v17Events=JSON.parse(localStorage.getItem(V17_EVENT_KEY)||'[]');
+let v17DbPromise=null;
+function v17Persist(){localStorage.setItem(V17_SAMPLE_KEY,JSON.stringify(v17Samples));localStorage.setItem(V17_EVENT_KEY,JSON.stringify(v17Events));}
+function v17Db(){if(!('indexedDB' in window))return Promise.reject(new Error('This browser does not support local image storage.'));if(v17DbPromise)return v17DbPromise;v17DbPromise=new Promise((resolve,reject)=>{let req=indexedDB.open('MicroPlastV17Evidence',1);req.onupgradeneeded=()=>{let db=req.result;if(!db.objectStoreNames.contains('images'))db.createObjectStore('images',{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error('Could not open local image storage.'));});return v17DbPromise;}
+function v17ImagePut(item){return v17Db().then(db=>new Promise((resolve,reject)=>{let tx=db.transaction('images','readwrite');tx.objectStore('images').put(item);tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||new Error('Image could not be saved.'));}));}
+function v17ImageGetAll(){return v17Db().then(db=>new Promise((resolve,reject)=>{let tx=db.transaction('images','readonly'),req=tx.objectStore('images').getAll();req.onsuccess=()=>resolve(req.result||[]);req.onerror=()=>reject(req.error);}));}
+function v17ImageDelete(id){return v17Db().then(db=>new Promise((resolve,reject)=>{let tx=db.transaction('images','readwrite');tx.objectStore('images').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);}));}
+function renderEvidence(){let sel=$('evStudy');if(!sel)return;let old=sel.value;sel.innerHTML='<option value="">Choose a study record</option>'+studies.map(s=>`<option value="${esc(s.id)}">${esc(s.title||'Untitled')} — ${esc(s.author||'')}</option>`).join('');if(studies.some(s=>s.id===old))sel.value=old;
+let studyName=id=>{let s=studies.find(x=>x.id===id);return s?(s.title||'Untitled study')+' · '+(s.author||''):'Study record unavailable'};
+$('sampleRegister').innerHTML=v17Samples.length?v17Samples.slice().sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||'')).map(x=>`<div class="sample-row"><span class="sample-tag">${esc(x.sampleId)}</span><p><b>${esc(x.type||'Sample')}</b> · ${esc(x.date||'Date not recorded')}</p><p class="muted">${esc(studyName(x.studyId))}</p><div class="actions"><button class="btn small secondary" onclick="filterEvidenceStudy('${esc(x.studyId)}')">View linked timeline</button><button class="btn small danger" onclick="deleteSample('${esc(x.id)}')">Delete sample</button></div></div>`).join(''):'<p class="empty">No samples registered yet.</p>';
+let events=v17Events.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.createdAt||'').localeCompare(a.createdAt||''));let filter=window.v17TimelineFilter||'';if(filter)events=events.filter(e=>e.studyId===filter);$('researchTimeline').innerHTML=events.length?events.map(e=>`<div class="timeline-item"><b>${esc(e.date||'Date not recorded')}</b><div>${esc(e.note)}</div><div class="muted">${esc(studyName(e.studyId))}${e.sampleId?' · Sample '+esc(e.sampleId):''}</div>${e.imageId?'<span class="pill">Image attached</span>':''}<div class="actions"><button class="btn small danger" onclick="deleteEvent('${esc(e.id)}')">Delete entry</button></div></div>`).join(''):'<p class="empty">No timeline entries yet.</p>';
+v17ImageGetAll().then(images=>{let imageMap=new Map(images.map(x=>[x.id,x]));let cards=v17Events.filter(e=>e.imageId&&imageMap.has(e.imageId));$('evidenceGallery').innerHTML=cards.length?cards.map(e=>{let im=imageMap.get(e.imageId);return `<div class="evidence-card"><img src="${im.dataUrl}" alt="Evidence for ${esc(e.sampleId||'research timeline entry')}"><p><b>${esc(e.sampleId||'Unassigned sample')}</b><br>${esc(e.date||'Date not recorded')}</p><p>${esc(e.note)}</p><p class="muted">${esc(studyName(e.studyId))}</p></div>`}).join(''):'<p class="empty">No image evidence attached yet.</p>'}).catch(()=>{$('evidenceGallery').innerHTML='<p class="empty">Local image storage is unavailable in this browser.</p>'});}
+function filterEvidenceStudy(id){window.v17TimelineFilter=id;renderEvidence();$('researchTimeline').scrollIntoView({behavior:'smooth',block:'start'});}
+function resetEvidenceForm(){['sampleId','eventDate','eventNote','evidenceImage'].forEach(id=>$(id).value='');$('sampleType').value='Water sample';$('evidenceStatus').textContent='';}
+async function saveEvidence(){let studyId=$('evStudy').value,sampleId=$('sampleId').value.trim(),date=$('eventDate').value,note=$('eventNote').value.trim(),type=$('sampleType').value,file=$('evidenceImage').files[0];if(!studyId||!sampleId||!note){alert('Choose a study, enter a sample ID, and add a timeline note.');return;}if(v17Samples.some(x=>x.sampleId.toLowerCase()===sampleId.toLowerCase()&&x.studyId===studyId)){alert('That sample ID already exists for this study. Use a unique ID.');return;}if(file&&(!file.type.startsWith('image/')||file.size>5*1024*1024)){alert('Choose an image file no larger than 5 MB.');return;}let sample={id:'s-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),studyId,sampleId,type,date,createdAt:new Date().toISOString()};let event={id:'e-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),studyId,sampleId,date,note,createdAt:new Date().toISOString(),imageId:null};try{if(file){let dataUrl=await new Promise((resolve,reject)=>{let r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)});let imageId='img-'+event.id;await v17ImagePut({id:imageId,name:file.name,type:file.type,dataUrl,createdAt:event.createdAt});event.imageId=imageId;}v17Samples.unshift(sample);v17Events.unshift(event);v17Persist();resetEvidenceForm();$('evidenceStatus').textContent='Saved locally in this browser.';renderEvidence();}catch(err){$('evidenceStatus').textContent='Could not save: '+(err.message||'storage error');}}
+function deleteSample(id){if(!confirm('Delete this sample record? Timeline entries will remain.'))return;v17Samples=v17Samples.filter(x=>x.id!==id);v17Persist();renderEvidence();}
+async function deleteEvent(id){if(!confirm('Delete this timeline entry and its attached image?'))return;let e=v17Events.find(x=>x.id===id);if(e&&e.imageId)try{await v17ImageDelete(e.imageId)}catch(_){}v17Events=v17Events.filter(x=>x.id!==id);v17Persist();renderEvidence();}
+async function exportEvidenceBackup(){try{let images=await v17ImageGetAll();let backup={format:'MicroPlast V30 evidence backup',version:20,samples:v17Samples,events:v17Events,images};let blob=new Blob([JSON.stringify(backup)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='microplast-v30-evidence-backup.json';a.click();URL.revokeObjectURL(url);$('evidenceStatus').textContent='Evidence backup exported.';}catch(e){alert('Could not export image evidence: '+e.message)}}
+async function importEvidenceBackup(ev){let f=ev.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text());if(!Array.isArray(data.samples)||!Array.isArray(data.events)||!Array.isArray(data.images))throw new Error('This is not a valid V17 evidence backup.');for(let x of data.images)await v17ImagePut(x);let knownS=new Set(v17Samples.map(x=>x.id)),knownE=new Set(v17Events.map(x=>x.id));v17Samples.push(...data.samples.filter(x=>!knownS.has(x.id)));v17Events.push(...data.events.filter(x=>!knownE.has(x.id)));v17Persist();renderEvidence();$('evidenceStatus').textContent='Evidence backup imported. Review linked study records.';}catch(e){alert('Import failed: '+e.message)}ev.target.value='';}
+
+</script>
+</body></html>
